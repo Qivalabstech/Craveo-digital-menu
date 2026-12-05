@@ -4,10 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const SEEDS = {
-  menu: require("./data/menu.json"),
-  settings: require("./data/settings.json"),
-};
+const SEEDS = require("./seed");
 
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;

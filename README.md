@@ -33,7 +33,7 @@ Vercel can't save files, so the admin panel saves to an **Upstash Redis** databa
 3. **Redeploy** (Deployments → ⋯ → Redeploy) so the app picks up the variables.
 4. Open `/admin`, log in with `craveo@2026`, and change the password.
 
-The first time it runs, the database is filled from `data/menu.json` and `data/settings.json`. After that, the database is the source of truth, so editing those files and redeploying won't change the live menu. Use the admin panel instead.
+The first time it runs, the database is filled from `seed.js`. After that, the database is the source of truth, so editing those files and redeploying won't change the live menu. Use the admin panel instead.
 
 Until a database is connected, the menu still works, but the admin panel shows a "Saving is not set up yet" notice and won't save.
 
@@ -59,6 +59,7 @@ QR codes point to `<website>/t/<table number>`. Do this step before printing. If
 
 ```
 server.js            Express server and API
+seed.js              starting menu and links (used on first run)
 store.js             storage: Upstash Redis on Vercel, data/ files elsewhere
 vercel.json          Vercel routes for /t/<table> and /admin
 data/menu.json       the menu (categories, dishes, prices)
