@@ -1,0 +1,17 @@
+{
+  "name": "craveo-digital-menu",
+  "version": "1.0.0",
+  "description": "Craveo QR digital menu with admin panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}
