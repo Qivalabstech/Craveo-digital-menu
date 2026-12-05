@@ -12,7 +12,7 @@ The owner manages everything from the **admin panel** at `/admin`:
 
 ## Run it
 
-Requires Node.js 18 or newer.
+Requires Node.js 22.
 
 ```bash
 npm install
@@ -24,14 +24,22 @@ npm start            # runs on port 3000 (set PORT=8080 to change)
 
 **Default admin password: `craveo@2026`**. Change it from Admin → Password on the first login. To use a different starting password, set `ADMIN_PASSWORD` before the first run.
 
-## Deploying
+## Deploying on Vercel
 
-This is a normal Node/Express app, so it runs on any VPS (with PM2 + Nginx) or on a host such as Railway or Render. Two things matter:
+Vercel can't save files, so the admin panel saves to an **Upstash Redis** database (free tier is plenty).
 
-1. **Keep the `data/` folder on persistent storage.** Prices, settings and the password are saved there. On Railway or Render, attach a volume and set `DATA_DIR=/path/to/volume`, then copy the two JSON files from `data/` into it once. Without a persistent volume, the owner's price changes are lost every time the app redeploys.
-2. **Use HTTPS** (Nginx + Let's Encrypt, or the host's built-in SSL).
+1. Push this folder to GitHub and import it in Vercel (no build settings needed).
+2. In the Vercel project, open **Storage → Create / Connect Database → Upstash (Redis)**. Pick the free plan and connect it to this project. Vercel adds the `KV_REST_API_URL` and `KV_REST_API_TOKEN` variables automatically.
+3. **Redeploy** (Deployments → ⋯ → Redeploy) so the app picks up the variables.
+4. Open `/admin`, log in with `craveo@2026`, and change the password.
 
-Example on a VPS:
+The first time it runs, the database is filled from `data/menu.json` and `data/settings.json`. After that, the database is the source of truth, so editing those files and redeploying won't change the live menu. Use the admin panel instead.
+
+Until a database is connected, the menu still works, but the admin panel shows a "Saving is not set up yet" notice and won't save.
+
+## Deploying on a VPS
+
+Without the Redis variables, the app saves to the `data/` folder instead. Keep that folder on persistent storage and use HTTPS.
 
 ```bash
 npm install --omit=dev
@@ -51,6 +59,8 @@ QR codes point to `<website>/t/<table number>`. Do this step before printing. If
 
 ```
 server.js            Express server and API
+store.js             storage: Upstash Redis on Vercel, data/ files elsewhere
+vercel.json          Vercel routes for /t/<table> and /admin
 data/menu.json       the menu (categories, dishes, prices)
 data/settings.json   links, phone numbers, number of tables, website address
 data/auth.json       admin password hash (created on first run)
@@ -60,4 +70,4 @@ public/admin.html    admin panel
 public/assets/       logo and icon
 ```
 
-To undo a bad save, copy the right file from `data/backups/` back over `data/menu.json`.
+On a VPS, undo a bad save by copying the right file from `data/backups/` back over `data/menu.json`. On Vercel, the last 30 versions are kept in Redis under `craveo:backups:menu`.

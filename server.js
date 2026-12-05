@@ -1,65 +1,51 @@
 // Craveo Digital Menu — server
 // Run: npm install && npm start   (default port 3000, change with PORT env var)
+// Works on a VPS (saves to data/*.json) and on Vercel (saves to Upstash Redis).
 
 const express = require("express");
-const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const QRCode = require("qrcode");
 
+const store = require("./store");
+
 const PORT = process.env.PORT || 3000;
-const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 const PUBLIC_DIR = path.join(__dirname, "public");
-const MENU_FILE = path.join(DATA_DIR, "menu.json");
-const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
-const AUTH_FILE = path.join(DATA_DIR, "auth.json");
-const BACKUP_DIR = path.join(DATA_DIR, "backups");
 const DEFAULT_PASSWORD = process.env.ADMIN_PASSWORD || "craveo@2026";
 const TOKEN_DAYS = 7;
-
-// ---------- storage helpers ----------
-function readJSON(file) {
-  return JSON.parse(fs.readFileSync(file, "utf8"));
-}
-function writeJSON(file, data) {
-  const tmp = file + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
-  fs.renameSync(tmp, file); // atomic replace
-}
-function backup(file, label) {
-  fs.mkdirSync(BACKUP_DIR, { recursive: true });
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  fs.copyFileSync(file, path.join(BACKUP_DIR, `${label}-${stamp}.json`));
-  const old = fs.readdirSync(BACKUP_DIR).filter((f) => f.startsWith(label + "-")).sort();
-  while (old.length > 30) fs.unlinkSync(path.join(BACKUP_DIR, old.shift()));
-}
 
 // ---------- password / tokens ----------
 function hashPassword(pw, salt = crypto.randomBytes(16).toString("hex")) {
   const hash = crypto.scryptSync(pw, salt, 64).toString("hex");
   return { salt, hash };
 }
-function loadAuth() {
-  if (!fs.existsSync(AUTH_FILE)) {
-    const auth = { ...hashPassword(DEFAULT_PASSWORD), secret: crypto.randomBytes(32).toString("hex") };
-    writeJSON(AUTH_FILE, auth);
-    console.log(`Admin password set to the default. Log in at /admin and change it.`);
+// read fresh each time: on Vercel several copies of the server run at once
+async function getAuth() {
+  let auth = await store.get("auth");
+  if (!auth) {
+    const fresh = { ...hashPassword(DEFAULT_PASSWORD), secret: crypto.randomBytes(32).toString("hex") };
+    if (store.writable) {
+      await store.setIfMissing("auth", fresh);
+      auth = await store.get("auth");
+      console.log("Admin password set to the default. Log in at /admin and change it.");
+    } else {
+      // no database yet: allow login with the default password, sessions last until redeploy
+      auth = getAuth.temp || (getAuth.temp = fresh);
+    }
   }
-  return readJSON(AUTH_FILE);
+  return auth;
 }
-let auth = loadAuth();
-
-function checkPassword(pw) {
+function checkPassword(auth, pw) {
   const { hash } = hashPassword(String(pw || ""), auth.salt);
   return crypto.timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(auth.hash, "hex"));
 }
-function makeToken() {
+function makeToken(auth) {
   const exp = Date.now() + TOKEN_DAYS * 864e5;
   const payload = `admin.${exp}`;
   const sig = crypto.createHmac("sha256", auth.secret).update(payload).digest("hex");
   return `${payload}.${sig}`;
 }
-function verifyToken(token) {
+function verifyToken(auth, token) {
   const parts = String(token || "").split(".");
   if (parts.length !== 3) return false;
   const [who, exp, sig] = parts;
@@ -67,10 +53,20 @@ function verifyToken(token) {
   if (sig.length !== good.length) return false;
   return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good)) && Number(exp) > Date.now();
 }
-function requireAdmin(req, res, next) {
-  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (!verifyToken(token)) return res.status(401).json({ error: "Please log in again." });
-  next();
+async function requireAdmin(req, res, next) {
+  try {
+    const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+    if (!verifyToken(await getAuth(), token)) return res.status(401).json({ error: "Please log in again." });
+    next();
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+}
+function requireWritable(req, res, next) {
+  if (store.writable) return next();
+  res.status(503).json({
+    error: "Saving is not set up yet. In Vercel, connect an Upstash Redis database to this project (Storage tab) and redeploy.",
+  });
 }
 
 // simple login rate limit: 10 attempts / 15 min per IP
@@ -160,54 +156,68 @@ app.use((req, res, next) => {
 });
 
 // public data
-app.get("/api/menu", (req, res) => {
-  res.set("Cache-Control", "no-store");
-  res.json({ menu: readJSON(MENU_FILE), settings: readJSON(SETTINGS_FILE) });
+app.get("/api/menu", async (req, res) => {
+  try {
+    res.set("Cache-Control", "no-store");
+    const [menu, settings] = await Promise.all([store.get("menu"), store.get("settings")]);
+    res.json({ menu, settings, canSave: store.writable });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 // admin
-app.post("/api/login", (req, res) => {
-  if (rateLimited(req.ip)) return res.status(429).json({ error: "Too many attempts. Try again in 15 minutes." });
-  if (!checkPassword(req.body && req.body.password)) return res.status(401).json({ error: "Wrong password." });
-  attempts.delete(req.ip);
-  res.json({ token: makeToken() });
+app.post("/api/login", async (req, res) => {
+  try {
+    if (rateLimited(req.ip)) return res.status(429).json({ error: "Too many attempts. Try again in 15 minutes." });
+    const auth = await getAuth();
+    if (!checkPassword(auth, req.body && req.body.password)) return res.status(401).json({ error: "Wrong password." });
+    attempts.delete(req.ip);
+    res.json({ token: makeToken(auth) });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
-app.put("/api/menu", requireAdmin, (req, res) => {
+app.put("/api/menu", requireAdmin, requireWritable, async (req, res) => {
   try {
     const menu = cleanMenu(req.body);
-    backup(MENU_FILE, "menu");
-    writeJSON(MENU_FILE, menu);
+    await store.backup("menu", await store.get("menu"));
+    await store.set("menu", menu);
     res.json({ ok: true, menu });
   } catch (e) {
     res.status(400).json({ error: e.message });
   }
 });
 
-app.put("/api/settings", requireAdmin, (req, res) => {
+app.put("/api/settings", requireAdmin, requireWritable, async (req, res) => {
   try {
     const settings = cleanSettings(req.body || {});
-    backup(SETTINGS_FILE, "settings");
-    writeJSON(SETTINGS_FILE, settings);
+    await store.backup("settings", await store.get("settings"));
+    await store.set("settings", settings);
     res.json({ ok: true, settings });
   } catch (e) {
     res.status(400).json({ error: e.message });
   }
 });
 
-app.post("/api/password", requireAdmin, (req, res) => {
-  const { current, next: newPw } = req.body || {};
-  if (!checkPassword(current)) return res.status(400).json({ error: "Current password is wrong." });
-  if (!newPw || String(newPw).length < 6) return res.status(400).json({ error: "New password must be at least 6 characters." });
-  // new secret logs out every other session
-  auth = { ...hashPassword(String(newPw)), secret: crypto.randomBytes(32).toString("hex") };
-  writeJSON(AUTH_FILE, auth);
-  res.json({ ok: true, token: makeToken() });
+app.post("/api/password", requireAdmin, requireWritable, async (req, res) => {
+  try {
+    const { current, next: newPw } = req.body || {};
+    if (!checkPassword(await getAuth(), current)) return res.status(400).json({ error: "Current password is wrong." });
+    if (!newPw || String(newPw).length < 6) return res.status(400).json({ error: "New password must be at least 6 characters." });
+    // new secret logs out every other session
+    const auth = { ...hashPassword(String(newPw)), secret: crypto.randomBytes(32).toString("hex") };
+    await store.set("auth", auth);
+    res.json({ ok: true, token: makeToken(auth) });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 // QR code for a table: /api/qr/5.png  (optional ?size=600)
-function baseUrl(req) {
-  const s = readJSON(SETTINGS_FILE);
+async function baseUrl(req) {
+  const s = await store.get("settings");
   return s.siteUrl || `${req.protocol}://${req.get("host")}`;
 }
 app.get("/api/qr/:file", async (req, res) => {
@@ -216,7 +226,7 @@ app.get("/api/qr/:file", async (req, res) => {
   const table = parseInt(m[1], 10);
   const ext = m[2];
   if (!(table >= 1 && table <= 500)) return res.status(400).send("Bad table number");
-  const url = `${baseUrl(req)}/t/${table}`;
+  const url = `${await baseUrl(req)}/t/${table}`;
   const opts = { errorCorrectionLevel: "H", margin: 2, color: { dark: "#4A0E1E", light: "#FFFFFF" } };
   try {
     if (ext === "svg") {
@@ -229,8 +239,8 @@ app.get("/api/qr/:file", async (req, res) => {
     res.status(500).send("QR error");
   }
 });
-app.get("/api/qr-url/:table", (req, res) => {
-  res.json({ url: `${baseUrl(req)}/t/${parseInt(req.params.table, 10)}` });
+app.get("/api/qr-url/:table", async (req, res) => {
+  res.json({ url: `${await baseUrl(req)}/t/${parseInt(req.params.table, 10)}` });
 });
 
 // pages
@@ -238,4 +248,8 @@ app.get("/t/:table", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "index.htm
 app.get("/admin", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "admin.html")));
 app.use(express.static(PUBLIC_DIR, { maxAge: "1h", index: "index.html" }));
 
-app.listen(PORT, () => console.log(`Craveo menu running on http://localhost:${PORT}`));
+// Vercel imports the app; everywhere else we start a server
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`Craveo menu running on http://localhost:${PORT} (storage: ${store.kind})`));
+}
+module.exports = app;
