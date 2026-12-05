@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3E0D1A">
+<title>Craveo · Admin</title>
+<link rel="icon" href="/assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--wine-900:#2B0A12;--wine-800:#3E0D1A;--wine-700:#561226;--wine-600:#741B33;--wine-50:#FBF4F1;--wine-100:#F3E3DE;
+  --gold:#C9A260;--gold-soft:#E8D2A6;--ink:#2A1A1D;--muted:#7D6468;--line:#E8D9D4;--ok:#2E7D4F;--bad:#B3261E;--veg:#3FA34D;--nonveg:#C0392B;--egg:#E0A526}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lato,system-ui,sans-serif;background:var(--wine-50);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--wine-600);color:#fff}
+.btn:hover{background:var(--wine-700)}
+.btn.ghost{background:transparent;color:var(--wine-600);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--wine-100)}
+.btn.gold{background:var(--gold);color:var(--wine-900)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=number],input[type=password],input[type=url],input[type=tel],select,textarea{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--wine-600);box-shadow:0 0 0 3px rgba(116,27,51,.12)}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(900px 500px at 50% 0,#6a1830,var(--wine-900));padding:20px}
+#login form{background:var(--wine-800);border:1px solid rgba(217,183,126,.25);border-radius:18px;padding:30px;width:min(380px,100%);text-align:center;color:#F7EDE2}
+#login img{width:200px;margin-bottom:6px}
+#login h1{font-family:"Cormorant Garamond",serif;color:var(--gold-soft);font-size:24px;margin:4px 0 18px}
+#login input{background:#fff}
+#login .btn{width:100%;margin-top:12px;background:var(--gold);color:var(--wine-900)}
+#login .err{color:#FFB4A9;font-size:13px;min-height:18px;margin-top:10px}
+/* app */
+#app{display:none}
+.top{background:var(--wine-800);color:#fff;position:sticky;top:0;z-index:20}
+.top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 18px}
+.top img{height:30px}
+.top .sp{flex:1}
+.top a{color:var(--gold-soft);font-size:13px;font-weight:700;text-decoration:none}
+.tabs{max-width:1100px;margin:0 auto;display:flex;gap:4px;padding:0 14px;overflow-x:auto}
+.tabs button{background:none;border:0;color:#E5CFC8;padding:12px 14px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:#fff;border-color:var(--gold)}
+main{max-width:1100px;margin:0 auto;padding:20px 18px 120px}
+.panel{display:none}.panel.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:14px}
+/* menu editor */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input{max-width:320px}
+.cat{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.cat-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--wine-100);cursor:pointer}
+.cat-h .cname{flex:1;font-weight:900;color:var(--wine-700);border:1px solid transparent;background:transparent;padding:6px 8px;border-radius:8px;font-size:16px}
+.cat-h .count{font-size:12px;color:var(--muted);white-space:nowrap}
+.cat-h .chev{transition:transform .2s;color:var(--wine-600)}
+.cat.open .chev{transform:rotate(90deg)}
+.cat-b{display:none;padding:6px 12px 12px}
+.cat.open .cat-b{display:block}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--muted);display:inline-grid;place-items:center;flex:none}
+.icon-btn:hover{color:var(--wine-600);border-color:var(--wine-600)}
+.icon-btn.del:hover{color:var(--bad);border-color:var(--bad)}
+.item{display:grid;grid-template-columns:minmax(160px,1.6fr) minmax(180px,1.4fr) 120px auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px dashed var(--line)}
+.item:last-of-type{border-bottom:0}
+.item.off{opacity:.6}
+.item.changed{background:linear-gradient(90deg,rgba(201,162,96,.12),transparent 60%)}
+.prices{display:flex;flex-direction:column;gap:6px}
+.pr{display:flex;gap:6px;align-items:center}
+.pr input.lbl{width:92px;flex:none;font-size:13px}
+.pr .cur{color:var(--muted);font-weight:700}
+.pr input.amt{width:96px;font-weight:900;color:var(--wine-700)}
+.desc{grid-column:1/-1;display:none}
+.item.more .desc{display:block}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap}
+.tog input{display:none}
+.tog span.sw{width:34px;height:20px;border-radius:20px;background:#ccc;position:relative;transition:.2s}
+.tog span.sw:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s}
+.tog input:checked+span.sw{background:var(--ok)}
+.tog input:checked+span.sw:after{left:16px}
+.linkish{background:none;border:0;color:var(--wine-600);font-weight:700;font-size:12.5px;cursor:pointer;padding:4px 0}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:var(--wine-900);color:#fff;transform:translateY(110%);transition:.25s;z-index:30}
+.savebar.show{transform:none}
+.savebar .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 18px}
+.savebar .msg{flex:1;font-weight:700}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-120px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;z-index:50;transition:.25s;font-weight:700;max-width:90vw}
+.toast.show{transform:translateX(-50%)}
+.toast.bad{background:var(--bad)} .toast.good{background:var(--ok)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+/* QR */
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.qr-card{background:var(--wine-800);color:#F7EDE2;border-radius:16px;padding:18px 16px 16px;text-align:center;border:2px solid var(--gold);break-inside:avoid;page-break-inside:avoid}
+.qr-card img.logo{width:150px;display:block;margin:0 auto 4px}
+.qr-card .tl{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-soft)}
+.qr-card .qrbox{background:#fff;border-radius:12px;padding:8px;margin:12px auto 10px;width:170px;height:170px}
+.qr-card .qrbox img{width:100%;height:100%;display:block}
+.qr-card .tno{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:700;color:var(--gold);line-height:1}
+.qr-card .scan{font-size:12px;color:var(--gold-soft);margin-top:6px;letter-spacing:.06em}
+.qr-card .dl{margin-top:10px;display:flex;gap:6px;justify-content:center}
+.qr-card .dl a{font-size:12px;color:var(--gold-soft);font-weight:700}
+.warn{background:#FFF4E0;border:1px solid #F2D49B;color:#7A5200;padding:12px 14px;border-radius:10px;font-size:14px;margin-bottom:14px}
+@media (max-width:760px){
+  .item{grid-template-columns:1fr 1fr}
+  .item .nm{grid-column:1/-1}
+  .acts{grid-column:1/-1;justify-content:flex-start}
+  .grid2{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff}
+  .top,.tabs,.no-print,.savebar,.toast{display:none!important}
+  main{padding:0;max-width:none}
+  .panel{display:none!important}
+  #p-qr{display:block!important}
+  .qr-grid{grid-template-columns:repeat(2,1fr);gap:10mm}
+  .qr-card{-webkit-print-color-adjust:exact;print-color-adjust:exact;height:125mm;display:flex;flex-direction:column;justify-content:center}
+  .qr-card .qrbox{width:62mm;height:62mm}
+  .qr-card .dl{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form id="loginForm">
+    <img src="/assets/logo.png" alt="Craveo">
+    <h1>Admin Panel</h1>
+    <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Log in</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="app">
+  <div class="top">
+    <div class="in">
+      <img src="/assets/logo.png" alt="Craveo">
+      <div class="sp"></div>
+      <a href="/" target="_blank" rel="noopener">View menu ↗</a>
+      <button class="btn sm ghost" style="color:#fff;border-color:rgba(255,255,255,.3)" id="logout">Log out</button>
+    </div>
+    <div class="tabs">
+      <button data-tab="menu" class="on">Menu &amp; Prices</button>
+      <button data-tab="info">Restaurant Info</button>
+      <button data-tab="qr">Table QR Codes</button>
+      <button data-tab="pw">Password</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="warn" id="noSave" hidden><b>Saving is not set up yet.</b> You can look around, but changes won't be saved. In Vercel, open this project → <b>Storage</b> → connect an <b>Upstash Redis</b> database, then redeploy.</div>
+    <!-- MENU -->
+    <section class="panel on" id="p-menu">
+      <h2>Menu &amp; Prices</h2>
+      <p class="sub">Change any price or name, then press <b>Save changes</b>. Turn off <b>Available</b> to show a dish as "Not available" without deleting it.</p>
+      <div class="toolbar">
+        <input type="text" id="find" placeholder="Find a dish…">
+        <button class="btn ghost sm" id="expandAll">Expand all</button>
+        <button class="btn ghost sm" id="collapseAll">Collapse all</button>
+        <span style="flex:1"></span>
+        <button class="btn sm" id="addCat">+ Add category</button>
+      </div>
+      <div id="cats"></div>
+    </section>
+
+    <!-- INFO -->
+    <section class="panel" id="p-info">
+      <h2>Restaurant Info</h2>
+      <p class="sub">These power the Instagram, Google Review, WhatsApp and Call buttons on the menu.</p>
+      <form class="card" id="infoForm">
+        <div class="grid2">
+          <div><label class="f">Restaurant name</label><input type="text" name="restaurantName"></div>
+          <div><label class="f">Tagline</label><input type="text" name="tagline"></div>
+          <div><label class="f">Instagram link</label><input type="url" name="instagram" placeholder="https://www.instagram.com/…"></div>
+          <div><label class="f">Google review link</label><input type="url" name="googleReview" placeholder="https://…"></div>
+          <div><label class="f">WhatsApp number</label><input type="tel" name="whatsapp" placeholder="919875190002">
+            <div class="hint">With country code, digits only (India: 91 + number).</div></div>
+          <div><label class="f">Call number</label><input type="tel" name="phone" placeholder="+919875190002"></div>
+          <div><label class="f">Number of tables</label><input type="number" name="tables" min="1" max="200"></div>
+          <div><label class="f">Website address (for QR codes)</label><input type="url" name="siteUrl" placeholder="https://menu.craveo.in">
+            <div class="hint">Leave empty to use the address you're on right now.</div></div>
+        </div>
+        <label class="f">Note at the bottom of the menu</label><input type="text" name="footerNote">
+        <div style="margin-top:18px"><button class="btn" type="submit">Save info</button></div>
+      </form>
+    </section>
+
+    <!-- QR -->
+    <section class="panel" id="p-qr">
+      <div class="no-print">
+        <h2>Table QR Codes</h2>
+        <p class="sub">Each code opens the menu with its table number. Print them (4 per A4 page) or download each one.</p>
+        <div class="warn" id="qrWarn" hidden></div>
+        <div class="toolbar"><button class="btn" onclick="window.print()">Print all QR cards</button><span class="hint" id="qrBase"></span></div>
+      </div>
+      <div class="qr-grid" id="qrGrid"></div>
+    </section>
+
+    <!-- PASSWORD -->
+    <section class="panel" id="p-pw">
+      <h2>Change Password</h2>
+      <p class="sub">Use a password only the owner knows. Changing it logs out every other device.</p>
+      <form class="card" id="pwForm" style="max-width:420px">
+        <label class="f">Current password</label><input type="password" name="current" autocomplete="current-password" required>
+        <label class="f">New password</label><input type="password" name="next" autocomplete="new-password" minlength="6" required>
+        <label class="f">Repeat new password</label><input type="password" name="again" autocomplete="new-password" minlength="6" required>
+        <div style="margin-top:18px"><button class="btn" type="submit">Change password</button></div>
+      </form>
+    </section>
+  </main>
+
+  <div class="savebar" id="savebar"><div class="in">
+    <span class="msg" id="saveMsg">You have unsaved changes</span>
+    <button class="btn ghost sm" style="color:#fff;border-color:rgba(255,255,255,.3)" id="discard">Discard</button>
+    <button class="btn gold" id="save">Save changes</button>
+  </div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e;};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+let token=store.get("craveo_admin_token");
+let menu=null, saved=null, settings=null, dirty=false;
+const openCats=new Set();
+
+function toast(msg,kind){const t=$("#toast");t.textContent=msg;t.className="toast show "+(kind||"");clearTimeout(t._t);t._t=setTimeout(()=>t.className="toast",2600);}
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})}});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=="/api/login"){logout();throw new Error("Session expired, please log in again.");}
+  if(!r.ok) throw new Error(j.error||"Something went wrong.");
+  return j;
+}
+
+// ---------- auth ----------
+$("#loginForm").onsubmit=async e=>{
+  e.preventDefault(); $("#loginErr").textContent="";
+  try{const j=await api("/api/login",{method:"POST",body:JSON.stringify({password:$("#pw").value})});
+    token=j.token;store.set("craveo_admin_token",token);$("#pw").value="";boot();}
+  catch(err){$("#loginErr").textContent=err.message;}
+};
+function logout(){token=null;store.del("craveo_admin_token");$("#app").style.display="none";$("#login").style.display="grid";}
+$("#logout").onclick=()=>{if(dirty&&!confirm("You have unsaved changes. Log out anyway?"))return;logout();};
+
+async function boot(){
+  const d=await fetch("/api/menu",{cache:"no-store"}).then(r=>r.json());
+  menu=d.menu; settings=d.settings; saved=JSON.stringify(menu);
+  $("#noSave").hidden=d.canSave!==false;
+  $("#login").style.display="none"; $("#app").style.display="block";
+  renderMenu(); fillInfo(); renderQR(); setDirty(false);
+}
+
+// ---------- tabs ----------
+$$(".tabs button").forEach(b=>b.onclick=()=>{
+  $$(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  $$(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.tab));
+});
+
+// ---------- menu editor ----------
+const uid=()=>Math.random().toString(36).slice(2,9);
+function setDirty(v){
+  dirty=v===undefined?JSON.stringify(menu)!==saved:v;
+  $("#savebar").classList.toggle("show",dirty);
+}
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+
+function savedItem(id){
+  const s=JSON.parse(saved);
+  for(const c of s.categories)for(const i of c.items)if(i.id===id)return i;
+  return null;
+}
+function iconBtn(txt,title,fn,cls){return el("button",{type:"button",className:"icon-btn "+(cls||""),title,textContent:txt,onclick:fn});}
+function move(arr,i,d){const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];}
+
+function renderMenu(){
+  const box=$("#cats"); box.innerHTML="";
+  const q=$("#find").value.trim().toLowerCase();
+  menu.categories.forEach((c,ci)=>{
+    const items=c.items.map((it,ii)=>({it,ii})).filter(({it})=>!q||it.name.toLowerCase().includes(q));
+    if(q&&!items.length)return;
+    const open=q||openCats.has(c.id);
+    const cat=el("div",{className:"cat"+(open?" open":"")});
+    const head=el("div",{className:"cat-h"});
+    const chev=el("span",{className:"chev",textContent:"▶"});
+    const cname=el("span",{className:"cname",textContent:c.name});
+    head.append(chev,cname,el("span",{className:"count",textContent:c.items.length+" items"}),
+      iconBtn("✎","Rename category",e=>{e.stopPropagation();const n=prompt("Rename category:",c.name);if(n&&n.trim()){c.name=n.trim();renderMenu();setDirty();}}),
+      iconBtn("↑","Move category up",e=>{e.stopPropagation();move(menu.categories,ci,-1);renderMenu();setDirty();}),
+      iconBtn("↓","Move category down",e=>{e.stopPropagation();move(menu.categories,ci,1);renderMenu();setDirty();}),
+      iconBtn("✕","Delete category",e=>{e.stopPropagation();if(confirm(`Delete the whole "${c.name}" category and its ${c.items.length} items?`)){menu.categories.splice(ci,1);renderMenu();setDirty();}},"del"));
+    head.onclick=()=>{if(openCats.has(c.id))openCats.delete(c.id);else openCats.add(c.id);cat.classList.toggle("open");};
+    const body=el("div",{className:"cat-b"});
+    items.forEach(({it,ii})=>body.append(itemRow(c,it,ii)));
+    body.append(el("button",{type:"button",className:"btn ghost sm",style:"margin-top:10px",textContent:"+ Add dish",onclick:()=>{
+      c.items.push({id:c.id+"--"+uid(),name:"New dish",description:"",type:"veg",available:true,prices:[{label:"",amount:0}]});
+      openCats.add(c.id);renderMenu();setDirty();
+      const rows=$$(".cat.open .item .nm input");const last=rows[rows.length-1];if(last){last.focus();last.select();}
+    }}));
+    cat.append(head,body); box.append(cat);
+  });
+}
+
+function itemRow(c,it,ii){
+  const row=el("div",{className:"item"+(it.available===false?" off":"")});
+  const orig=savedItem(it.id);
+  if(!orig||JSON.stringify(orig)!==JSON.stringify(it)) row.classList.add("changed");
+  const mark=()=>{const o=savedItem(it.id);row.classList.toggle("changed",!o||JSON.stringify(o)!==JSON.stringify(it));setDirty();};
+
+  const name=el("input",{type:"text",value:it.name});
+  name.oninput=()=>{it.name=name.value;mark();};
+  const more=el("button",{type:"button",className:"linkish",textContent:it.description?"Edit description":"+ Description"});
+  more.onclick=()=>row.classList.toggle("more");
+  const nm=el("div",{className:"nm"},[name,more]);
+
+  const prices=el("div",{className:"prices"});
+  const drawPrices=()=>{
+    prices.innerHTML="";
+    it.prices.forEach((p,pi)=>{
+      const lbl=el("input",{type:"text",className:"lbl",value:p.label,placeholder:it.prices.length>1?"e.g. Veg":"Label"});
+      lbl.oninput=()=>{p.label=lbl.value;mark();};
+      const amt=el("input",{type:"number",className:"amt",value:p.amount,min:0,step:1,inputMode:"numeric"});
+      amt.oninput=()=>{p.amount=amt.value===""?0:Number(amt.value);mark();};
+      const pr=el("div",{className:"pr"});
+      if(it.prices.length>1) pr.append(lbl);
+      pr.append(el("span",{className:"cur",textContent:menu.currency||"₹"}),amt);
+      if(it.prices.length>1) pr.append(iconBtn("−","Remove this price",()=>{it.prices.splice(pi,1);if(it.prices.length===1)it.prices[0].label="";drawPrices();mark();},"del"));
+      prices.append(pr);
+    });
+    if(it.prices.length<4) prices.append(el("button",{type:"button",className:"linkish",textContent:it.prices.length>1?"+ Add price":"+ Add second price (e.g. Veg / Non-Veg)",onclick:()=>{
+      if(it.prices.length===1&&!it.prices[0].label)it.prices[0].label=it.type==="both"?"Veg":"Regular";
+      it.prices.push({label:it.type==="both"?"Non-Veg":"",amount:it.prices[it.prices.length-1].amount});drawPrices();mark();}}));
+  };
+  drawPrices();
+
+  const type=el("select",{},[["veg","🟢 Veg"],["nonveg","🔴 Non-veg"],["egg","🟡 Egg"],["both","Veg & Non-veg"]].map(([v,t])=>el("option",{value:v,textContent:t})));
+  type.value=it.type||"veg"; type.onchange=()=>{it.type=type.value;mark();};
+
+  const tog=el("label",{className:"tog"});
+  const cb=el("input",{type:"checkbox",checked:it.available!==false});
+  cb.onchange=()=>{it.available=cb.checked;row.classList.toggle("off",!cb.checked);mark();};
+  tog.append(cb,el("span",{className:"sw"}),document.createTextNode("Available"));
+
+  const acts=el("div",{className:"acts"},[tog,
+    iconBtn("↑","Move up",()=>{move(c.items,ii,-1);renderMenu();setDirty();}),
+    iconBtn("↓","Move down",()=>{move(c.items,ii,1);renderMenu();setDirty();}),
+    iconBtn("✕","Delete dish",()=>{if(confirm(`Delete "${it.name}"?`)){c.items.splice(ii,1);renderMenu();setDirty();}},"del")]);
+
+  const desc=el("textarea",{rows:2,value:it.description||"",placeholder:"Short description (optional)"});
+  desc.oninput=()=>{it.description=desc.value;more.textContent=desc.value?"Edit description":"+ Description";mark();};
+  const dwrap=el("div",{className:"desc"},[desc]);
+
+  row.append(nm,prices,type,acts,dwrap);
+  return row;
+}
+
+$("#find").oninput=renderMenu;
+$("#expandAll").onclick=()=>{menu.categories.forEach(c=>openCats.add(c.id));renderMenu();};
+$("#collapseAll").onclick=()=>{openCats.clear();renderMenu();};
+$("#addCat").onclick=()=>{
+  const name=prompt("Name of the new category:");if(!name||!name.trim())return;
+  const id=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+uid().slice(0,3);
+  menu.categories.push({id,name:name.trim(),items:[]});openCats.add(id);renderMenu();setDirty();
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+};
+$("#discard").onclick=()=>{if(!confirm("Discard all unsaved changes?"))return;menu=JSON.parse(saved);renderMenu();setDirty(false);};
+$("#save").onclick=async()=>{
+  const b=$("#save");b.disabled=true;b.textContent="Saving…";
+  try{const j=await api("/api/menu",{method:"PUT",body:JSON.stringify(menu)});menu=j.menu;saved=JSON.stringify(menu);renderMenu();setDirty(false);toast("Saved. The menu is updated for customers.","good");}
+  catch(e){toast(e.message,"bad");}
+  finally{b.disabled=false;b.textContent="Save changes";}
+};
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="s"&&dirty){e.preventDefault();$("#save").click();}});
+
+// ---------- info ----------
+function fillInfo(){const f=$("#infoForm");Object.entries(settings).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v??"";});}
+$("#infoForm").onsubmit=async e=>{
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(e.target).entries());
+  try{const j=await api("/api/settings",{method:"PUT",body:JSON.stringify(data)});settings=j.settings;fillInfo();renderQR();toast("Info saved.","good");}
+  catch(err){toast(err.message,"bad");}
+};
+
+// ---------- QR ----------
+function renderQR(){
+  const base=settings.siteUrl||location.origin;
+  const local=/localhost|127\.0\.0\.1|^http:\/\/\d/.test(base);
+  const w=$("#qrWarn");
+  w.hidden=!local&&!!settings.siteUrl;
+  w.textContent=local?"You are on a local address. Set the real website address under Restaurant Info before printing, or the codes won't work on customers' phones."
+    :"Codes use the address you're on now ("+base+"). To fix it permanently, set the website address under Restaurant Info.";
+  $("#qrBase").textContent="Codes open: "+base+"/t/<table>";
+  const g=$("#qrGrid");g.innerHTML="";
+  const v=Date.now();
+  for(let n=1;n<=settings.tables;n++){
+    const card=el("div",{className:"qr-card"});
+    card.append(el("img",{className:"logo",src:"/assets/logo.png",alt:"Craveo"}),
+      el("div",{className:"tl",textContent:settings.tagline||""}),
+      el("div",{className:"qrbox"},[el("img",{src:`/api/qr/${n}.png?size=700&v=${v}`,alt:"QR code for table "+n})]),
+      el("div",{className:"tno",textContent:"Table "+String(n).padStart(2,"0")}),
+      el("div",{className:"scan",textContent:"Scan to view our menu"}),
+      el("div",{className:"dl"},[el("a",{href:`/api/qr/${n}.png?size=1200`,download:`craveo-table-${n}.png`,textContent:"PNG"}),el("a",{href:`/api/qr/${n}.svg`,download:`craveo-table-${n}.svg`,textContent:"SVG"}),el("a",{href:`/t/${n}`,target:"_blank",textContent:"Open"})]));
+    g.append(card);
+  }
+}
+
+// ---------- password ----------
+$("#pwForm").onsubmit=async e=>{
+  e.preventDefault();const f=e.target;
+  if(f.next.value!==f.again.value)return toast("New passwords don't match.","bad");
+  try{const j=await api("/api/password",{method:"POST",body:JSON.stringify({current:f.current.value,next:f.next.value})});
+    token=j.token;store.set("craveo_admin_token",token);f.reset();toast("Password changed.","good");}
+  catch(err){toast(err.message,"bad");}
+};
+
+if(token) boot().catch(()=>logout()); else logout();
+})();
+</script>
+</body>
+</html>

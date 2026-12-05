@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3E0D1A">
+<title>Craveo · Menu</title>
+<link rel="icon" href="/assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wine-950:#1E060C; --wine-900:#2B0A12; --wine-800:#3E0D1A; --wine-700:#561226; --wine-600:#741B33;
+  --wine-500:#932843; --gold:#D9B77E; --gold-soft:#E8D2A6; --cream:#F7EDE2; --muted:#C9AFA7; --line:rgba(217,183,126,.18);
+  --veg:#3FA34D; --nonveg:#C0392B; --egg:#E0A526;
+  --bar-h:72px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--wine-900);color:var(--cream);font-family:Lato,system-ui,sans-serif;
+  background-image:radial-gradient(1200px 600px at 50% -200px,#6a1830 0%,transparent 60%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 4l4 8-4 8-4-8zM24 28l4 8-4 8-4-8z' fill='%23D9B77E' fill-opacity='.035'/%3E%3C/svg%3E");
+  min-height:100vh;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom) + 16px)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+/* header */
+header{text-align:center;padding:28px 16px 18px}
+header img{width:min(260px,70vw);height:auto;display:block;margin:0 auto}
+.tagline{letter-spacing:.32em;font-size:11px;text-transform:uppercase;color:var(--gold-soft);margin-top:10px}
+.table-pill{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:7px 16px;border:1px solid var(--gold);
+  border-radius:999px;color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.18)}
+.table-pill[hidden]{display:none}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px auto 4px;max-width:440px}
+.quick a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--cream);font-size:11.5px}
+.quick span.ic{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--wine-700);
+  border:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.25);transition:transform .15s}
+.quick a:active span.ic{transform:scale(.94)}
+.quick svg{width:22px;height:22px;fill:var(--gold)}
+/* sticky tools */
+.tools{position:sticky;top:0;z-index:20;background:rgba(43,10,18,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:10px 0 0}
+.search-row{display:flex;gap:8px;align-items:center}
+.search{flex:1;position:relative}
+.search input{width:100%;padding:11px 14px 11px 38px;border-radius:12px;border:1px solid var(--line);background:var(--wine-800);
+  color:var(--cream);font:inherit;font-size:15px;outline:none}
+.search input:focus{border-color:var(--gold)}
+.search input::placeholder{color:var(--muted)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:var(--muted)}
+.filter{display:flex;background:var(--wine-800);border:1px solid var(--line);border-radius:12px;padding:3px}
+.filter button{border:0;background:none;color:var(--muted);font:700 12px Lato,system-ui,sans-serif;padding:8px 10px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.filter button.on{background:var(--wine-600);color:var(--cream)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:transparent;color:var(--gold-soft);padding:7px 13px;border-radius:999px;
+  font:700 12.5px Lato,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.chips button.on{background:var(--gold);color:var(--wine-900);border-color:var(--gold)}
+/* menu */
+section.cat{padding-top:26px;scroll-margin-top:118px}
+.cat h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:30px;color:var(--gold);margin:0 0 4px;text-align:center}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;color:var(--gold)}
+.orn:before,.orn:after{content:"";height:1px;width:60px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn:after{transform:scaleX(-1)}
+.orn i{width:6px;height:6px;transform:rotate(45deg);background:var(--gold);display:block}
+.item{display:flex;gap:12px;padding:14px 4px;border-bottom:1px dashed var(--line)}
+.item:last-child{border-bottom:0}
+.mark{flex:none;width:14px;height:14px;border:1.5px solid;border-radius:3px;display:grid;place-items:center;margin-top:3px}
+.mark:after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.mark.veg{color:var(--veg)} .mark.nonveg{color:var(--nonveg)} .mark.egg{color:var(--egg)}
+.mark.nonveg:after{border-radius:0;width:0;height:0;background:none;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid currentColor}
+.mark.both{color:var(--gold);border-style:dashed}
+.body{flex:1;min-width:0}
+.top{display:flex;align-items:baseline;gap:10px}
+.name{font-weight:700;font-size:15.5px;color:var(--cream);flex:1}
+.price{font-weight:900;color:var(--gold);font-size:15.5px;white-space:nowrap}
+.desc{color:var(--muted);font-size:13px;line-height:1.45;margin-top:4px}
+.variants{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.variants span{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--cream);background:rgba(0,0,0,.15)}
+.variants b{color:var(--gold);margin-left:4px}
+.item.off{opacity:.45}
+.item.off .name:after{content:"Not available";font:700 10px Lato,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--cream);
+  background:var(--wine-600);padding:2px 7px;border-radius:6px;margin-left:8px;vertical-align:2px}
+.empty{text-align:center;color:var(--muted);padding:50px 0}
+.note{text-align:center;color:var(--muted);font-size:12px;margin:34px 0 10px}
+/* bottom bar */
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--wine-950);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+nav.bar .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--bar-h)}
+nav.bar a,nav.bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--muted);
+  text-decoration:none;font:700 10.5px Lato,system-ui,sans-serif;letter-spacing:.04em;background:none;border:0;cursor:pointer}
+nav.bar svg{width:22px;height:22px;fill:currentColor}
+nav.bar .main{color:var(--gold)}
+nav.bar .main span.ic{width:44px;height:44px;border-radius:50%;background:var(--wine-600);display:grid;place-items:center;margin-top:-18px;
+  border:2px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+nav.bar .main svg{fill:var(--gold)}
+nav.bar a[aria-disabled="true"]{opacity:.35;pointer-events:none}
+/* category sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--wine-800);border-radius:20px 20px 0 0;
+  max-height:75vh;overflow:auto;transform:translateY(100%);transition:transform .25s ease;padding:8px 18px calc(24px + env(safe-area-inset-bottom))}
+.sheet.open{transform:none} .sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--muted);opacity:.5;margin:6px auto 12px}
+.sheet h3{font-family:"Cormorant Garamond",serif;color:var(--gold);font-size:24px;margin:0 0 8px;text-align:center}
+.sheet button{display:flex;justify-content:space-between;width:100%;padding:14px 4px;border:0;border-bottom:1px solid var(--line);
+  background:none;color:var(--cream);font:700 15px Lato,system-ui,sans-serif;cursor:pointer;text-align:left}
+.sheet button small{color:var(--muted);font-weight:400}
+.loading{text-align:center;padding:60px 0;color:var(--muted)}
+@media (min-width:600px){.cat h2{font-size:34px}}
+</style>
+</head>
+<body>
+<header>
+  <img src="/assets/logo.png" alt="Craveo" id="logo">
+  <div class="tagline" id="tagline">Crave More, Chill Hard</div>
+  <div class="table-pill" id="tablePill" hidden>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v3H3zM5 9h2v11H5zM17 9h2v11h-2z"/></svg>
+    <span id="tableLabel"></span>
+  </div>
+  <div class="quick" id="quick"></div>
+</header>
+
+<div class="tools"><div class="wrap">
+  <div class="search-row">
+    <label class="search"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 016.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z"/></svg>
+      <input id="q" type="search" placeholder="Search dishes" autocomplete="off" aria-label="Search dishes"></label>
+    <div class="filter" role="group" aria-label="Diet filter">
+      <button data-f="all" class="on">All</button>
+      <button data-f="veg"><span class="mark veg" style="width:11px;height:11px;margin:0"></span>Veg</button>
+      <button data-f="nonveg"><span class="mark nonveg" style="width:11px;height:11px;margin:0"></span>Non-veg</button>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+</div></div>
+
+<main class="wrap" id="menu"><div class="loading">Loading menu…</div></main>
+<div class="wrap"><p class="note" id="footnote"></p></div>
+
+<nav class="bar"><div class="in" id="bar"></div></nav>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Categories"><div class="grab"></div><h3>Menu</h3><div id="sheetList"></div></div>
+
+<script>
+(function(){
+const ICONS={
+  menu:'<path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h10v2H4z"/>',
+  insta:'<path d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm0 2a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3zm5 3.5a4.5 4.5 0 110 9 4.5 4.5 0 010-9zm0 2a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM17.5 5.3a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"/>',
+  review:'<path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z"/>',
+  whatsapp:'<path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 2a8 8 0 11-4.1 14.9l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 0112 4zm-3.1 3.8c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5 0 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4l-.5-.3-1.8-.9c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.6.1a6.6 6.6 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-2c-.2-.5-.4-.4-.6-.4z"/>',
+  call:'<path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/>'
+};
+const svg=(k)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[k]+'</svg>';
+const $=(s)=>document.querySelector(s);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const safeUrl=(u)=>/^https:\/\//i.test(u||"")?u:"";
+
+// table number from /t/5 or ?table=5
+let table=null;
+const m=location.pathname.match(/\/t\/(\d+)/);
+if(m) table=parseInt(m[1],10);
+else if(window.CRAVEO_TABLE)table=window.CRAVEO_TABLE;
+else{const q=new URLSearchParams(location.search).get("table");if(q&&/^\d+$/.test(q))table=parseInt(q,10);}
+
+let DATA=null, filter="all", query="";
+
+function links(s){
+  const tableTxt=table?` I'm at Table ${table}.`:"";
+  return {
+    insta:safeUrl(s.instagram),
+    review:safeUrl(s.googleReview),
+    whatsapp:s.whatsapp?`https://wa.me/${s.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent(`Hi ${s.restaurantName||"Craveo"}!${tableTxt}`)}`:"",
+    call:s.phone?`tel:${s.phone.replace(/[^\d+]/g,"")}`:""
+  };
+}
+function linkAttrs(a,href,ext){
+  if(href){a.href=href;if(ext){a.target="_blank";a.rel="noopener";}}
+  else{a.setAttribute("aria-disabled","true");a.href="#";}
+}
+function renderChrome(){
+  const s=DATA.settings, L=links(s);
+  document.title=(s.restaurantName||"Craveo")+" · Menu"+(table?` · Table ${table}`:"");
+  if(s.tagline) $("#tagline").textContent=s.tagline;
+  if(table){$("#tableLabel").textContent="Table "+String(table).padStart(2,"0");$("#tablePill").hidden=false;}
+  $("#footnote").textContent=s.footerNote||"";
+  // quick buttons under the header
+  const quick=$("#quick"); quick.innerHTML="";
+  [["insta","Instagram",L.insta,1],["review","Rate us",L.review,1],["whatsapp","WhatsApp",L.whatsapp,1],["call","Call",L.call,0]].forEach(([k,label,href,ext])=>{
+    const a=el("a"); a.innerHTML='<span class="ic">'+svg(k)+'</span>'; a.appendChild(el("span",null,label));
+    linkAttrs(a,href,ext); quick.appendChild(a);
+  });
+  // bottom bar
+  const bar=$("#bar"); bar.innerHTML="";
+  const mk=(k,label,href,ext)=>{const a=el("a");a.innerHTML=svg(k);a.appendChild(el("span",null,label));linkAttrs(a,href,ext);return a;};
+  bar.appendChild(mk("insta","Instagram",L.insta,1));
+  bar.appendChild(mk("review","Review",L.review,1));
+  const menuBtn=el("button","main");menuBtn.innerHTML='<span class="ic">'+svg("menu")+'</span>';menuBtn.appendChild(el("span",null,"Menu"));
+  menuBtn.onclick=openSheet; bar.appendChild(menuBtn);
+  bar.appendChild(mk("whatsapp","WhatsApp",L.whatsapp,1));
+  bar.appendChild(mk("call","Call",L.call,0));
+}
+const fmt=(n)=>(DATA.menu.currency||"₹")+(Number(n)%1?Number(n).toFixed(2):Number(n));
+function matches(it){
+  if(filter==="veg"&&!(it.type==="veg"||it.type==="both"))return false;
+  if(filter==="nonveg"&&!(it.type==="nonveg"||it.type==="egg"||it.type==="both"))return false;
+  if(query){const h=(it.name+" "+(it.description||"")).toLowerCase();if(!h.includes(query))return false;}
+  return true;
+}
+function visiblePrices(it){
+  // when filtering a veg/non-veg dish, show only the matching price
+  if(it.type==="both"&&it.prices.length===2&&filter!=="all"){
+    return [it.prices[filter==="veg"?0:1]];
+  }
+  return it.prices;
+}
+function renderMenu(){
+  const main=$("#menu"), chips=$("#chips"); main.innerHTML=""; chips.innerHTML="";
+  let any=false;
+  DATA.menu.categories.forEach(c=>{
+    const items=c.items.filter(matches);
+    if(!items.length)return; any=true;
+    const sec=el("section","cat"); sec.id="c-"+c.id;
+    sec.appendChild(el("h2",null,c.name));
+    const o=el("div","orn");o.appendChild(el("i"));sec.appendChild(o);
+    items.forEach(it=>{
+      const row=el("div","item"+(it.available===false?" off":""));
+      row.appendChild(el("span","mark "+(it.type||"veg")));
+      const b=el("div","body"), top=el("div","top");
+      top.appendChild(el("span","name",it.name));
+      const ps=visiblePrices(it);
+      if(ps.length===1) top.appendChild(el("span","price",fmt(ps[0].amount)));
+      b.appendChild(top);
+      if(it.description) b.appendChild(el("div","desc",it.description));
+      if(ps.length>1){const v=el("div","variants");ps.forEach(p=>{const s=el("span",null,p.label||"");const bb=el("b",null,fmt(p.amount));s.appendChild(bb);v.appendChild(s);});b.appendChild(v);}
+      row.appendChild(b); sec.appendChild(row);
+    });
+    main.appendChild(sec);
+    const ch=el("button",null,c.name); ch.dataset.id=c.id; ch.onclick=()=>jump(c.id); chips.appendChild(ch);
+  });
+  if(!any) main.appendChild(el("div","empty","No dishes match your search."));
+  buildSheet(); spy();
+}
+function jump(id){const s=document.getElementById("c-"+id);if(s)s.scrollIntoView({behavior:"smooth",block:"start"});closeSheet();}
+function buildSheet(){
+  const list=$("#sheetList"); list.innerHTML="";
+  DATA.menu.categories.forEach(c=>{
+    const n=c.items.filter(matches).length; if(!n)return;
+    const b=el("button",null,c.name); b.appendChild(el("small",null,n+(n===1?" dish":" dishes"))); b.onclick=()=>jump(c.id); list.appendChild(b);
+  });
+}
+function openSheet(){$("#sheet").classList.add("open");$("#sheetBg").classList.add("open");}
+function closeSheet(){$("#sheet").classList.remove("open");$("#sheetBg").classList.remove("open");}
+$("#sheetBg").onclick=closeSheet;
+
+// highlight the chip of the section on screen
+let spyObs;
+function spy(){
+  if(spyObs)spyObs.disconnect();
+  spyObs=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){
+      const id=e.target.id.slice(2);
+      document.querySelectorAll("#chips button").forEach(b=>{const on=b.dataset.id===id;b.classList.toggle("on",on);if(on)b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});});
+    }});
+  },{rootMargin:"-130px 0px -65% 0px"});
+  document.querySelectorAll("section.cat").forEach(s=>spyObs.observe(s));
+}
+
+let t; $("#q").addEventListener("input",e=>{clearTimeout(t);t=setTimeout(()=>{query=e.target.value.trim().toLowerCase();renderMenu();},150);});
+document.querySelectorAll(".filter button").forEach(b=>b.onclick=()=>{
+  filter=b.dataset.f;document.querySelectorAll(".filter button").forEach(x=>x.classList.toggle("on",x===b));renderMenu();
+});
+
+function start(d){DATA=d;renderChrome();renderMenu();}
+fetch("/api/menu",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(start).catch(()=>{
+  if(window.CRAVEO_DATA) start(window.CRAVEO_DATA);
+  else $("#menu").innerHTML='<div class="empty">Could not load the menu. Please refresh.</div>';
+});
+})();
+</script>
+</body>
+</html>
