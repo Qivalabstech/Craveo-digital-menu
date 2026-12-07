@@ -245,17 +245,17 @@ body.bar-mode .item .mark{display:none}
             <path d="M90 19v16M82 27h16M84.3 21.3l11.4 11.4M95.7 21.3L84.3 32.7" stroke="#E9A03B" stroke-width="1.3"/></g>
           <path d="M40 18l26 30" stroke="#D9B77E" stroke-width="2.5" stroke-linecap="round"/>
         </svg>
-      <div><h3>Bar Menu</h3><p>Cocktails, mocktails, coffee, shakes &amp; spirits</p><small id="barCount"></small></div>
+      <div><h3>Beverages</h3><p>Cocktails, mocktails, coffee, shakes &amp; spirits</p><small id="barCount"></small></div>
       <span class="go" aria-hidden="true">→</span>
     </a>
   </div>
 </section>
 
 <div class="tools"><div class="wrap">
-  <div class="switch" id="switch" role="tablist" aria-label="Choose menu">
+  <div class="switch" id="switch" role="tablist" aria-label="Choose Food or Beverages">
     <span class="pill" aria-hidden="true"></span>
     <button role="tab" data-sec="food" class="on" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 0116 0zM2 16h20M12 8V6M10 6h4"/></svg>Food</button>
-    <button role="tab" data-sec="bar" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 4h14l-7 8zM12 12v7M8 20h8"/></svg>Bar</button>
+    <button role="tab" data-sec="bar" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 4h14l-7 8zM12 12v7M8 20h8"/></svg>Beverages</button>
   </div>
   <div class="search-row">
     <label class="search"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 016.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z"/></svg>
@@ -431,14 +431,14 @@ function startLoop(){
 function jump(id){const s=document.getElementById("c-"+id);if(s)s.scrollIntoView({behavior:"smooth",block:"start"});closeSheet();}
 function buildSheet(){
   const list=$("#sheetList"); list.innerHTML="";
-  $("#sheet h3").textContent=section==="bar"?"Bar Menu":"Food Menu";
+  $("#sheet h3").textContent=section==="bar"?"Beverages":"Food Menu";
   const unit=section==="bar"?["drink","drinks"]:["dish","dishes"];
   secCats().forEach(c=>{
     const n=c.items.filter(matches).length; if(!n)return;
     const b=el("button",null,c.name); b.appendChild(el("small",null,n+" "+(n===1?unit[0]:unit[1]))); b.onclick=()=>jump(c.id); list.appendChild(b);
   });
   const other=section==="bar"?"food":"bar";
-  const sw=el("button","switch-to",other==="bar"?"Switch to the Bar Menu →":"Switch to the Food Menu →");
+  const sw=el("button","switch-to",other==="bar"?"Switch to Beverages →":"Switch to the Food Menu →");
   sw.onclick=()=>{closeSheet();go(other,true);}; list.appendChild(sw);
 }
 function openSheet(){$("#sheet").classList.add("open");$("#sheetBg").classList.add("open");}

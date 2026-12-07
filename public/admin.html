@@ -181,7 +181,7 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
         <button class="btn ghost sm" id="collapseAll">Collapse all</button>
         <span style="flex:1"></span>
         <button class="btn sm" data-addcat="food">+ Food category</button>
-        <button class="btn sm" data-addcat="bar">+ Bar category</button>
+        <button class="btn sm" data-addcat="bar">+ Beverages category</button>
       </div>
       <div id="cats"></div>
     </section>
@@ -204,7 +204,7 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
             <div class="hint">Leave empty to use the address you're on right now.</div></div>
         </div>
         <label class="f">Note at the bottom of the menu</label><input type="text" name="footerNote">
-        <label class="f">Note at the bottom of the bar menu</label><input type="text" name="barNote">
+        <label class="f">Note at the bottom of the beverages menu</label><input type="text" name="barNote">
         <div style="margin-top:18px"><button class="btn" type="submit">Save info</button></div>
       </form>
     </section>
@@ -314,7 +314,7 @@ function renderMenu(){
   const q=$("#find").value.trim().toLowerCase();
   ["food","bar"].forEach(sec=>{
     const cs=menu.categories.filter(c=>secOf(c)===sec);
-    if(!q) box.append(el("div",{className:"grp"},[document.createTextNode(sec==="bar"?"Bar menu":"Food menu"),
+    if(!q) box.append(el("div",{className:"grp"},[document.createTextNode(sec==="bar"?"Beverages menu":"Food menu"),
       el("small",{textContent:`${cs.length} categories · ${cs.reduce((a,c)=>a+c.items.length,0)} items`})]));
   menu.categories.forEach((c,ci)=>{
     if(secOf(c)!==sec)return;
@@ -406,7 +406,7 @@ $("#expandAll").onclick=()=>{menu.categories.forEach(c=>openCats.add(c.id));rend
 $("#collapseAll").onclick=()=>{openCats.clear();renderMenu();};
 $$("[data-addcat]").forEach(b=>b.onclick=()=>{
   const sec=b.dataset.addcat;
-  const name=prompt(`Name of the new ${sec==="bar"?"bar":"food"} category:`);if(!name||!name.trim())return;
+  const name=prompt(`Name of the new ${sec==="bar"?"beverages":"food"} category:`);if(!name||!name.trim())return;
   const id=(sec==="bar"?"bar-":"")+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+uid().slice(0,3);
   // put it at the end of its own menu
   let at=menu.categories.length; if(sec==="food"){const i=menu.categories.findIndex(c=>secOf(c)==="bar"); if(i>=0) at=i;}
