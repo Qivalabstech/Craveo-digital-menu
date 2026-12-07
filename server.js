@@ -96,6 +96,7 @@ function cleanMenu(input) {
   return {
     currency: str(input.currency || "₹", 5),
     barSeeded: true,
+    beveragesAdded: true,
     categories: input.categories.slice(0, 150).map((c) => {
       const name = str(c.name, 80);
       if (!name) throw new Error("Every category needs a name.");
@@ -170,15 +171,20 @@ app.use((req, res, next) => {
 const SEED = require("./seed");
 let upgrading = null;
 async function upgradeMenu(menu, settings) {
-  if (!menu || menu.barSeeded) return { menu, settings };
+  // "beveragesAdded" is the marker: an earlier deploy could set barSeeded without adding any drinks
+  if (!menu || menu.beveragesAdded) return { menu, settings };
   const bar = SEED.menu.categories.filter((c) => c.section === "bar");
+  const hasBar = (menu.categories || []).some((c) => c.section === "bar");
+  if (!bar.length && !hasBar) return { menu, settings };      // seed.js without drinks: try again after it's updated
   const next = {
     ...menu,
     barSeeded: true,
+    beveragesAdded: true,
     categories: [...menu.categories.map((c) => ({ ...c, section: c.section || "food" })),
                  ...bar.filter((b) => !menu.categories.some((c) => c.id === b.id))],
   };
-  const nextSettings = { ...settings, barNote: settings.barNote ?? SEED.settings.barNote };
+  const nextSettings = { ...SEED.settings, ...settings };
+  for (const k of ["barNote", "address", "hours"]) if (!settings[k]) nextSettings[k] = SEED.settings[k];
   if (store.writable) {
     upgrading = upgrading || (async () => {
       await store.backup("menu", menu);

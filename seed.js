@@ -2997,7 +2997,8 @@ module.exports = {
     ]
    }
   ],
-  "barSeeded": true
+  "barSeeded": true,
+  "beveragesAdded": true
  },
  "settings": {
   "restaurantName": "Craveo",
