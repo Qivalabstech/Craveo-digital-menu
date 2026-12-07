@@ -148,6 +148,9 @@ function cleanSettings(s) {
     siteUrl: str(s.siteUrl, 200).replace(/\/+$/, ""),
     footerNote: str(s.footerNote, 200),
     barNote: str(s.barNote, 240),
+    aboutText: str(s.aboutText, 520),
+    address: str(s.address, 120),
+    hours: str(s.hours, 80),
   };
 }
 
