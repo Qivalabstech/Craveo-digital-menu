@@ -81,7 +81,8 @@ function rateLimited(ip) {
 
 // ---------- validation ----------
 const str = (v, max) => String(v ?? "").trim().slice(0, max);
-const TYPES = ["veg", "nonveg", "egg", "both"];
+const TYPES = ["veg", "nonveg", "egg", "both", "drink", "alcohol"];
+const SECTIONS = ["food", "bar"];
 
 function cleanMenu(input) {
   if (!input || !Array.isArray(input.categories)) throw new Error("Menu must have a categories list.");
@@ -94,12 +95,14 @@ function cleanMenu(input) {
   };
   return {
     currency: str(input.currency || "₹", 5),
-    categories: input.categories.slice(0, 100).map((c) => {
+    barSeeded: true,
+    categories: input.categories.slice(0, 150).map((c) => {
       const name = str(c.name, 80);
       if (!name) throw new Error("Every category needs a name.");
       return {
         id: uid(str(c.id, 120)),
         name,
+        section: SECTIONS.includes(c.section) ? c.section : "food",
         items: (Array.isArray(c.items) ? c.items : []).slice(0, 300).map((it) => {
           const iname = str(it.name, 120);
           if (!iname) throw new Error(`An item in "${name}" has no name.`);
@@ -109,8 +112,9 @@ function cleanMenu(input) {
               throw new Error(`"${iname}" has an invalid price.`);
             return { label: str(p.label, 30), amount: Math.round(amount * 100) / 100 };
           });
-          if (!prices.length) throw new Error(`"${iname}" needs at least one price.`);
-          return {
+          const priceText = str(it.priceText, 20);
+          if (!prices.length && !priceText) throw new Error(`"${iname}" needs a price (or a price text such as MRP).`);
+          const out = {
             id: uid(str(it.id, 160)),
             name: iname,
             description: str(it.description, 400),
@@ -118,6 +122,8 @@ function cleanMenu(input) {
             available: it.available !== false,
             prices,
           };
+          if (priceText) out.priceText = priceText;
+          return out;
         }),
       };
     }),
@@ -141,6 +147,7 @@ function cleanSettings(s) {
     tables,
     siteUrl: str(s.siteUrl, 200).replace(/\/+$/, ""),
     footerNote: str(s.footerNote, 200),
+    barNote: str(s.barNote, 240),
   };
 }
 
@@ -155,11 +162,37 @@ app.use((req, res, next) => {
   next();
 });
 
+// One-time upgrade for menus saved before the bar menu existed: mark the existing
+// categories as food and add the bar menu from seed.js. Owner's food edits are kept.
+const SEED = require("./seed");
+let upgrading = null;
+async function upgradeMenu(menu, settings) {
+  if (!menu || menu.barSeeded) return { menu, settings };
+  const bar = SEED.menu.categories.filter((c) => c.section === "bar");
+  const next = {
+    ...menu,
+    barSeeded: true,
+    categories: [...menu.categories.map((c) => ({ ...c, section: c.section || "food" })),
+                 ...bar.filter((b) => !menu.categories.some((c) => c.id === b.id))],
+  };
+  const nextSettings = { ...settings, barNote: settings.barNote ?? SEED.settings.barNote };
+  if (store.writable) {
+    upgrading = upgrading || (async () => {
+      await store.backup("menu", menu);
+      await store.set("menu", next);
+      await store.set("settings", nextSettings);
+    })().finally(() => (upgrading = null));
+    await upgrading;
+  }
+  return { menu: next, settings: nextSettings };
+}
+
 // public data
 app.get("/api/menu", async (req, res) => {
   try {
     res.set("Cache-Control", "no-store");
-    const [menu, settings] = await Promise.all([store.get("menu"), store.get("settings")]);
+    const [m0, s0] = await Promise.all([store.get("menu"), store.get("settings")]);
+    const { menu, settings } = await upgradeMenu(m0, s0);
     res.json({ menu, settings, canSave: store.writable });
   } catch (e) {
     res.status(500).json({ error: e.message });

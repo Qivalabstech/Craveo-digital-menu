@@ -54,6 +54,12 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
 /* menu editor */
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .toolbar input{max-width:320px}
+.grp{display:flex;align-items:center;gap:12px;margin:26px 0 12px;font-family:"Cormorant Garamond",serif;font-size:26px;color:var(--wine-700)}
+.grp:first-child{margin-top:6px}
+.grp small{font:700 12px Lato,system-ui,sans-serif;color:var(--muted);letter-spacing:.06em}
+.grp::after{content:"";flex:1;height:1px;background:var(--line)}
+.ptext{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.ptext input{width:96px}
 .cat{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
 .cat-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--wine-100);cursor:pointer}
 .cat-h .cname{flex:1;font-weight:900;color:var(--wine-700);border:1px solid transparent;background:transparent;padding:6px 8px;border-radius:8px;font-size:16px}
@@ -174,7 +180,8 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
         <button class="btn ghost sm" id="expandAll">Expand all</button>
         <button class="btn ghost sm" id="collapseAll">Collapse all</button>
         <span style="flex:1"></span>
-        <button class="btn sm" id="addCat">+ Add category</button>
+        <button class="btn sm" data-addcat="food">+ Food category</button>
+        <button class="btn sm" data-addcat="bar">+ Bar category</button>
       </div>
       <div id="cats"></div>
     </section>
@@ -197,6 +204,7 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
             <div class="hint">Leave empty to use the address you're on right now.</div></div>
         </div>
         <label class="f">Note at the bottom of the menu</label><input type="text" name="footerNote">
+        <label class="f">Note at the bottom of the bar menu</label><input type="text" name="barNote">
         <div style="margin-top:18px"><button class="btn" type="submit">Save info</button></div>
       </form>
     </section>
@@ -293,10 +301,23 @@ function savedItem(id){
 function iconBtn(txt,title,fn,cls){return el("button",{type:"button",className:"icon-btn "+(cls||""),title,textContent:txt,onclick:fn});}
 function move(arr,i,d){const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];}
 
+const secOf=c=>c.section==="bar"?"bar":"food";
+function moveCat(ci,d){
+  // swap with the nearest category of the same menu (food or bar)
+  const sec=secOf(menu.categories[ci]);let j=ci+d;
+  while(j>=0&&j<menu.categories.length&&secOf(menu.categories[j])!==sec)j+=d;
+  if(j<0||j>=menu.categories.length)return;
+  [menu.categories[ci],menu.categories[j]]=[menu.categories[j],menu.categories[ci]];
+}
 function renderMenu(){
   const box=$("#cats"); box.innerHTML="";
   const q=$("#find").value.trim().toLowerCase();
+  ["food","bar"].forEach(sec=>{
+    const cs=menu.categories.filter(c=>secOf(c)===sec);
+    if(!q) box.append(el("div",{className:"grp"},[document.createTextNode(sec==="bar"?"Bar menu":"Food menu"),
+      el("small",{textContent:`${cs.length} categories · ${cs.reduce((a,c)=>a+c.items.length,0)} items`})]));
   menu.categories.forEach((c,ci)=>{
+    if(secOf(c)!==sec)return;
     const items=c.items.map((it,ii)=>({it,ii})).filter(({it})=>!q||it.name.toLowerCase().includes(q));
     if(q&&!items.length)return;
     const open=q||openCats.has(c.id);
@@ -306,18 +327,20 @@ function renderMenu(){
     const cname=el("span",{className:"cname",textContent:c.name});
     head.append(chev,cname,el("span",{className:"count",textContent:c.items.length+" items"}),
       iconBtn("✎","Rename category",e=>{e.stopPropagation();const n=prompt("Rename category:",c.name);if(n&&n.trim()){c.name=n.trim();renderMenu();setDirty();}}),
-      iconBtn("↑","Move category up",e=>{e.stopPropagation();move(menu.categories,ci,-1);renderMenu();setDirty();}),
-      iconBtn("↓","Move category down",e=>{e.stopPropagation();move(menu.categories,ci,1);renderMenu();setDirty();}),
+      iconBtn("↑","Move category up",e=>{e.stopPropagation();moveCat(ci,-1);renderMenu();setDirty();}),
+      iconBtn("↓","Move category down",e=>{e.stopPropagation();moveCat(ci,1);renderMenu();setDirty();}),
       iconBtn("✕","Delete category",e=>{e.stopPropagation();if(confirm(`Delete the whole "${c.name}" category and its ${c.items.length} items?`)){menu.categories.splice(ci,1);renderMenu();setDirty();}},"del"));
     head.onclick=()=>{if(openCats.has(c.id))openCats.delete(c.id);else openCats.add(c.id);cat.classList.toggle("open");};
     const body=el("div",{className:"cat-b"});
     items.forEach(({it,ii})=>body.append(itemRow(c,it,ii)));
-    body.append(el("button",{type:"button",className:"btn ghost sm",style:"margin-top:10px",textContent:"+ Add dish",onclick:()=>{
-      c.items.push({id:c.id+"--"+uid(),name:"New dish",description:"",type:"veg",available:true,prices:[{label:"",amount:0}]});
+    const isBar=secOf(c)==="bar";
+    body.append(el("button",{type:"button",className:"btn ghost sm",style:"margin-top:10px",textContent:isBar?"+ Add drink":"+ Add dish",onclick:()=>{
+      c.items.push({id:c.id+"--"+uid(),name:isBar?"New drink":"New dish",description:"",type:isBar?"drink":"veg",available:true,prices:[{label:"",amount:0}]});
       openCats.add(c.id);renderMenu();setDirty();
       const rows=$$(".cat.open .item .nm input");const last=rows[rows.length-1];if(last){last.focus();last.select();}
     }}));
     cat.append(head,body); box.append(cat);
+  });
   });
 }
 
@@ -344,17 +367,19 @@ function itemRow(c,it,ii){
       const pr=el("div",{className:"pr"});
       if(it.prices.length>1) pr.append(lbl);
       pr.append(el("span",{className:"cur",textContent:menu.currency||"₹"}),amt);
-      if(it.prices.length>1) pr.append(iconBtn("−","Remove this price",()=>{it.prices.splice(pi,1);if(it.prices.length===1)it.prices[0].label="";drawPrices();mark();},"del"));
+      if(it.prices.length>1||it.priceText) pr.append(iconBtn("−","Remove this price",()=>{it.prices.splice(pi,1);if(it.prices.length===1)it.prices[0].label="";drawPrices();mark();},"del"));
       prices.append(pr);
     });
-    if(it.prices.length<4) prices.append(el("button",{type:"button",className:"linkish",textContent:it.prices.length>1?"+ Add price":"+ Add second price (e.g. Veg / Non-Veg)",onclick:()=>{
-      if(it.prices.length===1&&!it.prices[0].label)it.prices[0].label=it.type==="both"?"Veg":"Regular";
-      it.prices.push({label:it.type==="both"?"Non-Veg":"",amount:it.prices[it.prices.length-1].amount});drawPrices();mark();}}));
+    if(!it.prices.length&&it.priceText) prices.append(el("span",{className:"cur",textContent:"Shows “"+it.priceText+"”"}));
+    if(it.prices.length<4) prices.append(el("button",{type:"button",className:"linkish",textContent:it.prices.length>1?"+ Add price":(secOf(c)==="bar"?"+ Add size price (e.g. 60 ml / Bottle)":"+ Add second price (e.g. Veg / Non-Veg)"),onclick:()=>{
+      if(it.prices.length===1&&!it.prices[0].label)it.prices[0].label=it.type==="both"?"Veg":(secOf(c)==="bar"?"Glass":"Regular");
+      it.prices.push({label:it.type==="both"?"Non-Veg":(secOf(c)==="bar"?"Bottle":""),amount:it.prices.length?it.prices[it.prices.length-1].amount:0});drawPrices();mark();}}));
   };
   drawPrices();
 
-  const type=el("select",{},[["veg","🟢 Veg"],["nonveg","🔴 Non-veg"],["egg","🟡 Egg"],["both","Veg & Non-veg"]].map(([v,t])=>el("option",{value:v,textContent:t})));
-  type.value=it.type||"veg"; type.onchange=()=>{it.type=type.value;mark();};
+  const typeOpts=secOf(c)==="bar"?[["drink","🥤 No alcohol"],["alcohol","🍸 Alcoholic"]]:[["veg","🟢 Veg"],["nonveg","🔴 Non-veg"],["egg","🟡 Egg"],["both","Veg & Non-veg"]];
+  const type=el("select",{},typeOpts.map(([v,t])=>el("option",{value:v,textContent:t})));
+  type.value=typeOpts.some(o=>o[0]===it.type)?it.type:typeOpts[0][0]; type.onchange=()=>{it.type=type.value;mark();};
 
   const tog=el("label",{className:"tog"});
   const cb=el("input",{type:"checkbox",checked:it.available!==false});
@@ -368,7 +393,9 @@ function itemRow(c,it,ii){
 
   const desc=el("textarea",{rows:2,value:it.description||"",placeholder:"Short description (optional)"});
   desc.oninput=()=>{it.description=desc.value;more.textContent=desc.value?"Edit description":"+ Description";mark();};
-  const dwrap=el("div",{className:"desc"},[desc]);
+  const pt=el("input",{type:"text",value:it.priceText||"",placeholder:"e.g. MRP",maxLength:20});
+  pt.oninput=()=>{if(pt.value.trim())it.priceText=pt.value;else delete it.priceText;mark();};
+  const dwrap=el("div",{className:"desc"},[desc,el("label",{className:"ptext"},[document.createTextNode("Show text instead of a price (leave the price at 0 and remove it if not needed):"),pt])]);
 
   row.append(nm,prices,type,acts,dwrap);
   return row;
@@ -377,12 +404,15 @@ function itemRow(c,it,ii){
 $("#find").oninput=renderMenu;
 $("#expandAll").onclick=()=>{menu.categories.forEach(c=>openCats.add(c.id));renderMenu();};
 $("#collapseAll").onclick=()=>{openCats.clear();renderMenu();};
-$("#addCat").onclick=()=>{
-  const name=prompt("Name of the new category:");if(!name||!name.trim())return;
-  const id=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+uid().slice(0,3);
-  menu.categories.push({id,name:name.trim(),items:[]});openCats.add(id);renderMenu();setDirty();
-  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
-};
+$$("[data-addcat]").forEach(b=>b.onclick=()=>{
+  const sec=b.dataset.addcat;
+  const name=prompt(`Name of the new ${sec==="bar"?"bar":"food"} category:`);if(!name||!name.trim())return;
+  const id=(sec==="bar"?"bar-":"")+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+uid().slice(0,3);
+  // put it at the end of its own menu
+  let at=menu.categories.length; if(sec==="food"){const i=menu.categories.findIndex(c=>secOf(c)==="bar"); if(i>=0) at=i;}
+  menu.categories.splice(at,0,{id,name:name.trim(),section:sec,items:[]});openCats.add(id);renderMenu();setDirty();
+  const heads=$$(".cat-h .cname").filter(x=>x.textContent===name.trim()); heads.length&&heads[heads.length-1].scrollIntoView({behavior:"smooth",block:"center"});
+});
 $("#discard").onclick=()=>{if(!confirm("Discard all unsaved changes?"))return;menu=JSON.parse(saved);renderMenu();setDirty(false);};
 $("#save").onclick=async()=>{
   const b=$("#save");b.disabled=true;b.textContent="Saving…";

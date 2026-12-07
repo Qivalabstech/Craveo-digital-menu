@@ -2,8 +2,10 @@
 
 A QR-code menu for Craveo, in the burgundy and gold theme. Every table has its own QR code. Scanning it opens the menu with the table number shown. The menu page has five buttons: **Menu, Instagram, Google Review, WhatsApp and Call**. The WhatsApp message is pre-filled with the table number.
 
+Guests first choose **Food** or **Bar**, each with its own animated card and transition (steam for food, bubbles for the bar). A Food | Bar switch stays at the top of the menu, with Veg / Non-veg filters for food and Alcohol / No alcohol filters for the bar.
+
 The owner manages everything from the **admin panel** at `/admin`:
-- change prices, names and descriptions
+- change prices, names and descriptions for both the **Food menu** and the **Bar menu** (drinks can have several sizes, e.g. 60 ml / 180 ml / Bottle, or show text such as MRP)
 - mark dishes "Not available"
 - add, remove or reorder dishes and categories
 - edit the Instagram, Google review, WhatsApp and phone links
@@ -72,3 +74,7 @@ public/assets/       logo and icon
 ```
 
 On a VPS, undo a bad save by copying the right file from `data/backups/` back over `data/menu.json`. On Vercel, the last 30 versions are kept in Redis under `craveo:backups:menu`.
+
+## Bar menu upgrade
+
+If the menu was already live before the bar menu was added, the first visit after deploying adds the bar menu from `seed.js` automatically. All food prices the owner changed are kept, and a backup of the previous menu is saved first. This happens only once, so a bar category the owner later deletes stays deleted.

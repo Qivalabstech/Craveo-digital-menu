@@ -121,9 +121,78 @@ nav.bar a[aria-disabled="true"]{opacity:.35;pointer-events:none}
 .sheet button small{color:var(--muted);font-weight:400}
 .loading{text-align:center;padding:60px 0;color:var(--muted)}
 @media (min-width:600px){.cat h2{font-size:34px}}
+/* ===== chooser (Food / Bar) ===== */
+body.choosing .tools,body.choosing #menu,body.choosing #footnoteWrap{display:none}
+body:not(.choosing) #chooser{display:none}
+#chooser{padding:6px 16px 26px}
+.choose-h{text-align:center;font-family:"Cormorant Garamond",serif;font-size:26px;color:var(--gold-soft);margin:10px 0 16px;font-weight:600}
+.choose-h em{color:var(--gold)}
+.choices{display:grid;gap:16px}
+.choice{position:relative;display:grid;grid-template-columns:100px 1fr auto;align-items:center;gap:14px;width:100%;padding:18px 18px 18px 14px;border-radius:22px;
+  border:1px solid rgba(217,183,126,.35);color:var(--cream);text-align:left;cursor:pointer;overflow:hidden;isolation:isolate;text-decoration:none;-webkit-tap-highlight-color:transparent;
+  font:inherit;box-shadow:0 18px 40px -22px rgba(0,0,0,.8);opacity:0;transform:translateY(26px);animation:cardIn .9s cubic-bezier(.2,.7,.1,1) forwards;
+  transition:transform .35s cubic-bezier(.2,.7,.1,1),box-shadow .35s}
+.choice:nth-child(2){animation-delay:.12s}
+@keyframes cardIn{to{opacity:1;transform:none}}
+.choice:active{transform:scale(.98)}
+@media (hover:hover){.choice:hover{transform:translateY(-3px);box-shadow:0 26px 50px -24px rgba(0,0,0,.9)}}
+.choice.food{background:radial-gradient(120% 140% at 0% 100%,rgba(232,140,70,.35),transparent 55%),linear-gradient(135deg,#5a1529,#3a0d1a)}
+.choice.bar{background:radial-gradient(120% 140% at 0% 0%,rgba(217,183,126,.28),transparent 55%),linear-gradient(135deg,#3b0f2e,#240814)}
+.choice::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.08) 50%,transparent 60%);
+  transform:translateX(-100%);animation:sheen 5s ease-in-out 1.2s infinite}
+.choice.bar::after{animation-delay:3.7s}
+@keyframes sheen{0%{transform:translateX(-100%)}30%,100%{transform:translateX(100%)}}
+.choice svg.art{width:100px;height:100px;overflow:visible}
+@media (max-width:370px){.choice{grid-template-columns:92px 1fr auto}.choice svg.art{width:92px;height:92px}.choice h3{font-size:27px}}
+.choice h3{margin:0;font-family:"Cormorant Garamond",serif;font-size:29px;white-space:nowrap;line-height:1;color:var(--gold);font-weight:700}
+.choice p{margin:6px 0 0;font-size:13px;line-height:1.4;color:#e5cfc5}
+.choice small{display:block;margin-top:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft)}
+.choice .go{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(217,183,126,.5);color:var(--gold);font-size:18px;transition:transform .3s}
+.choice:hover .go{transform:translateX(3px)}
+/* food art: steam */
+.steam{fill:none;stroke:#F3DDB4;stroke-width:3;stroke-linecap:round;opacity:0;animation:steam 3.2s ease-in-out infinite}
+.steam.s2{animation-delay:1.05s}.steam.s3{animation-delay:2.1s}
+@keyframes steam{0%{opacity:0;transform:translateY(10px) scaleY(.7)}25%{opacity:.85}70%{opacity:.4}100%{opacity:0;transform:translateY(-22px) scaleY(1.15)}}
+.cloche{transform-box:fill-box;transform-origin:50% 100%;animation:lid 3.2s ease-in-out infinite}
+@keyframes lid{0%,62%,100%{transform:translateY(0) rotate(0)}70%{transform:translateY(-6px) rotate(-6deg)}80%{transform:translateY(0) rotate(0)}}
+/* bar art: swirling drink + bubbles */
+.liquid{animation:wave 2.6s linear infinite}
+@keyframes wave{to{transform:translateX(-40px)}}
+.bub{fill:#FFE9C2;opacity:0;animation:bub 2.4s ease-in infinite}
+@keyframes bub{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+.garnish{transform-box:fill-box;transform-origin:50% 50%;animation:sway 3.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.glint{animation:glint 3.4s ease-in-out infinite}
+@keyframes glint{0%,70%,100%{opacity:0}80%{opacity:.9}}
+/* Food | Bar switch */
+.switch{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.18);margin:0 0 10px}
+.switch button{position:relative;z-index:1;border:0;background:none;color:var(--gold-soft);font:700 13.5px Lato,system-ui,sans-serif;letter-spacing:.06em;padding:9px 0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:color .35s}
+.switch button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.switch button.on{color:var(--wine-900)}
+.switch .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(135deg,#F0DDB4,var(--gold));
+  box-shadow:0 6px 16px -6px rgba(217,183,126,.7);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.switch.is-bar .pill{transform:translateX(100%)}
+/* type-based transition layer */
+.fx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.fx .wisp{position:absolute;bottom:-120px;width:90px;height:240px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(246,225,190,.5),rgba(246,225,190,0));filter:blur(6px);animation:wisp 1.3s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes wisp{0%{opacity:0;transform:translateY(0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-110vh) scale(1.6) rotate(8deg)}}
+.fx .bb{position:absolute;bottom:-30px;border-radius:50%;border:1.5px solid rgba(255,233,194,.85);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(255,233,194,.08) 60%);
+  animation:rise 1.2s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-105vh) translateX(var(--dx,0))}}
+/* content entrance */
+.enter .cat{animation:catIn .8s cubic-bezier(.2,.7,.1,1) both;animation-delay:calc(var(--i,0) * 90ms + .15s)}
+@keyframes catIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+body.bar-mode .item .mark{display:none}
+.price-text{font-weight:900;color:var(--gold);font-size:13px;letter-spacing:.08em;white-space:nowrap}
+.sheet .switch-to{justify-content:center;gap:10px;color:var(--gold);border:1px solid var(--line);border-radius:14px;margin-top:14px}
+@media (prefers-reduced-motion:reduce){
+  .choice,.choice::after,.steam,.cloche,.liquid,.bub,.garnish,.glint,.enter .cat{animation:none!important;opacity:1;transform:none}
+  .steam{opacity:.6}.bub{opacity:.6}.glint{opacity:0}.fx{display:none}}
 </style>
 </head>
-<body>
+<body class="choosing">
 <header>
   <div class="logo-wrap">
     <img src="/assets/logo-nosun.png" alt="Craveo" id="logo" width="1200" height="265">
@@ -149,21 +218,55 @@ nav.bar a[aria-disabled="true"]{opacity:.35;pointer-events:none}
   <div class="quick" id="quick"></div>
 </header>
 
+<section id="chooser" class="wrap" aria-label="Choose a menu">
+  <p class="choose-h">What are you <em>craving?</em></p>
+  <div class="choices">
+    <a class="choice food" href="#food" data-go="food">
+      <svg class="art" viewBox="0 0 120 120" aria-hidden="true">
+          <path class="steam s1" d="M48 40c-6-7 6-11 0-19"/><path class="steam s2" d="M60 36c-6-7 6-11 0-19"/><path class="steam s3" d="M72 40c-6-7 6-11 0-19"/>
+          <g class="cloche"><path d="M24 82a36 36 0 0172 0z" fill="#E9D1A6"/><path d="M30 80a30 30 0 0148-21" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+            <rect x="55" y="40" width="10" height="7" rx="3" fill="#D9B77E"/></g>
+          <rect x="14" y="82" width="92" height="7" rx="3.5" fill="#D9B77E"/><path d="M22 89h76l-6 7H28z" fill="#B38C4E"/>
+        </svg>
+      <div><h3>Food Menu</h3><p>Tandoor, Indian, Asian, pizza, pasta &amp; sushi</p><small id="foodCount"></small></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="choice bar" href="#bar" data-go="bar">
+      <svg class="art" viewBox="0 0 120 120" aria-hidden="true">
+          <defs><clipPath id="bowlClip"><path d="M26 30h68L64 62h-8z"/></clipPath>
+            <linearGradient id="drink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B26B"/><stop offset="1" stop-color="#C8452F"/></linearGradient></defs>
+          <g clip-path="url(#bowlClip)">
+            <path class="liquid" d="M10 40q10-5 20 0t20 0 20 0 20 0 20 0 20 0V70H10z" fill="url(#drink)"/>
+            <circle class="bub" cx="52" cy="56" r="2.2"/><circle class="bub" cx="62" cy="58" r="1.8" style="animation-delay:.8s"/><circle class="bub" cx="58" cy="52" r="1.5" style="animation-delay:1.5s"/>
+          </g>
+          <path d="M22 28h76L64 64v26h16v6H40v-6h16V64z" fill="none" stroke="#F0DDB4" stroke-width="3" stroke-linejoin="round"/>
+          <path class="glint" d="M34 34l10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <g class="garnish"><circle cx="90" cy="27" r="11" fill="#E9A03B"/><circle cx="90" cy="27" r="8" fill="#F7D27A"/>
+            <path d="M90 19v16M82 27h16M84.3 21.3l11.4 11.4M95.7 21.3L84.3 32.7" stroke="#E9A03B" stroke-width="1.3"/></g>
+          <path d="M40 18l26 30" stroke="#D9B77E" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      <div><h3>Bar Menu</h3><p>Cocktails, mocktails, coffee, shakes &amp; spirits</p><small id="barCount"></small></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>
+
 <div class="tools"><div class="wrap">
+  <div class="switch" id="switch" role="tablist" aria-label="Choose menu">
+    <span class="pill" aria-hidden="true"></span>
+    <button role="tab" data-sec="food" class="on" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 0116 0zM2 16h20M12 8V6M10 6h4"/></svg>Food</button>
+    <button role="tab" data-sec="bar" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 4h14l-7 8zM12 12v7M8 20h8"/></svg>Bar</button>
+  </div>
   <div class="search-row">
     <label class="search"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 016.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z"/></svg>
       <input id="q" type="search" placeholder="Search dishes" autocomplete="off" aria-label="Search dishes"></label>
-    <div class="filter" role="group" aria-label="Diet filter">
-      <button data-f="all" class="on">All</button>
-      <button data-f="veg"><span class="mark veg" style="width:11px;height:11px;margin:0"></span>Veg</button>
-      <button data-f="nonveg"><span class="mark nonveg" style="width:11px;height:11px;margin:0"></span>Non-veg</button>
-    </div>
+    <div class="filter" role="group" aria-label="Filter" id="filter"></div>
   </div>
   <div class="chips" id="chips"></div>
 </div></div>
 
 <main class="wrap" id="menu"><div class="loading">Loading menu…</div></main>
-<div class="wrap"><p class="note" id="footnote"></p></div>
+<div class="wrap" id="footnoteWrap"><p class="note" id="barnote"></p><p class="note" id="footnote"></p></div>
 
 <nav class="bar"><div class="in" id="bar"></div></nav>
 <div class="sheet-bg" id="sheetBg"></div>
@@ -190,7 +293,9 @@ if(m) table=parseInt(m[1],10);
 else if(window.CRAVEO_TABLE)table=window.CRAVEO_TABLE;
 else{const q=new URLSearchParams(location.search).get("table");if(q&&/^\d+$/.test(q))table=parseInt(q,10);}
 
-let DATA=null, filter="all", query="";
+let DATA=null, filter="all", query="", section="food";
+const secOf=c=>c.section==="bar"?"bar":"food";
+const secCats=()=>DATA.menu.categories.filter(c=>secOf(c)===section);
 
 function links(s){
   const tableTxt=table?` I'm at Table ${table}.`:"";
@@ -211,6 +316,11 @@ function renderChrome(){
   if(s.tagline) $("#tagline").textContent=s.tagline;
   if(table){$("#tableLabel").textContent="Table "+String(table).padStart(2,"0");$("#tablePill").hidden=false;}
   $("#footnote").textContent=s.footerNote||"";
+  // counts on the chooser cards
+  ["food","bar"].forEach(k=>{
+    const cs=DATA.menu.categories.filter(c=>secOf(c)===k), n=cs.reduce((a,c)=>a+c.items.length,0);
+    const e=$("#"+k+"Count"); if(e) e.textContent=cs.length?`${cs.length} sections · ${n} ${k==="bar"?"drinks":"dishes"}`:"Coming soon";
+  });
   // quick buttons under the header
   const quick=$("#quick"); quick.innerHTML="";
   [["insta","Instagram",L.insta,1],["review","Rate us",L.review,1],["whatsapp","WhatsApp",L.whatsapp,1],["call","Call",L.call,0]].forEach(([k,label,href,ext])=>{
@@ -231,32 +341,35 @@ const fmt=(n)=>(DATA.menu.currency||"₹")+(Number(n)%1?Number(n).toFixed(2):Num
 function matches(it){
   if(filter==="veg"&&!(it.type==="veg"||it.type==="both"))return false;
   if(filter==="nonveg"&&!(it.type==="nonveg"||it.type==="egg"||it.type==="both"))return false;
+  if(filter==="soft"&&it.type==="alcohol")return false;
+  if(filter==="alc"&&it.type!=="alcohol")return false;
   if(query){const h=(it.name+" "+(it.description||"")).toLowerCase();if(!h.includes(query))return false;}
   return true;
 }
 function visiblePrices(it){
   // when filtering a veg/non-veg dish, show only the matching price
-  if(it.type==="both"&&it.prices.length===2&&filter!=="all"){
+  if(it.type==="both"&&it.prices.length===2&&(filter==="veg"||filter==="nonveg")){
     return [it.prices[filter==="veg"?0:1]];
   }
   return it.prices;
 }
 function renderMenu(){
   const main=$("#menu"), chips=$("#chips"); main.innerHTML=""; chips.innerHTML="";
-  let any=false;
-  DATA.menu.categories.forEach(c=>{
+  let any=false, idx=0;
+  secCats().forEach(c=>{
     const items=c.items.filter(matches);
     if(!items.length)return; any=true;
-    const sec=el("section","cat"); sec.id="c-"+c.id;
+    const sec=el("section","cat"); sec.id="c-"+c.id; sec.style.setProperty("--i",Math.min(idx++,6));
     sec.appendChild(el("h2",null,c.name));
     const o=el("div","orn");o.appendChild(el("i"));sec.appendChild(o);
     items.forEach(it=>{
       const row=el("div","item"+(it.available===false?" off":""));
-      row.appendChild(el("span","mark "+(it.type||"veg")));
+      if(!["drink","alcohol"].includes(it.type)) row.appendChild(el("span","mark "+(it.type||"veg")));
       const b=el("div","body"), top=el("div","top");
       top.appendChild(el("span","name",it.name));
       const ps=visiblePrices(it);
-      if(ps.length===1) top.appendChild(el("span","price",fmt(ps[0].amount)));
+      if(it.priceText&&!ps.length) top.appendChild(el("span","price-text",it.priceText));
+      else if(ps.length===1) top.appendChild(el("span","price",(ps[0].label&&section==="bar"?ps[0].label+" · ":"")+fmt(ps[0].amount)));
       b.appendChild(top);
       if(it.description) b.appendChild(el("div","desc",it.description));
       if(ps.length>1){const v=el("div","variants");ps.forEach(p=>{const s=el("span",null,p.label||"");const bb=el("b",null,fmt(p.amount));s.appendChild(bb);v.appendChild(s);});b.appendChild(v);}
@@ -265,7 +378,7 @@ function renderMenu(){
     main.appendChild(sec);
   });
   buildChips();
-  if(!any) main.appendChild(el("div","empty","No dishes match your search."));
+  if(!any) main.appendChild(el("div","empty",section==="bar"?"No drinks match your search.":"No dishes match your search."));
   buildSheet(); spy();
 }
 // category bar: two copies of the chips side by side, scrolled in an endless loop
@@ -273,7 +386,7 @@ const LOOP={raf:0,pos:0,half:0,pausedUntil:0,hover:false,last:0,setTo:-1};
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function buildChips(){
   const chips=$("#chips"); chips.innerHTML="";
-  const cats=DATA.menu.categories.filter(c=>c.items.some(matches));
+  const cats=secCats().filter(c=>c.items.some(matches));
   const make=(c,clone)=>{const b=el("button",null,c.name);b.dataset.id=c.id;b.type="button";
     if(clone){b.setAttribute("aria-hidden","true");b.tabIndex=-1;}
     b.onclick=()=>{jump(c.id);pauseLoop(3500);};return b;};
@@ -318,10 +431,15 @@ function startLoop(){
 function jump(id){const s=document.getElementById("c-"+id);if(s)s.scrollIntoView({behavior:"smooth",block:"start"});closeSheet();}
 function buildSheet(){
   const list=$("#sheetList"); list.innerHTML="";
-  DATA.menu.categories.forEach(c=>{
+  $("#sheet h3").textContent=section==="bar"?"Bar Menu":"Food Menu";
+  const unit=section==="bar"?["drink","drinks"]:["dish","dishes"];
+  secCats().forEach(c=>{
     const n=c.items.filter(matches).length; if(!n)return;
-    const b=el("button",null,c.name); b.appendChild(el("small",null,n+(n===1?" dish":" dishes"))); b.onclick=()=>jump(c.id); list.appendChild(b);
+    const b=el("button",null,c.name); b.appendChild(el("small",null,n+" "+(n===1?unit[0]:unit[1]))); b.onclick=()=>jump(c.id); list.appendChild(b);
   });
+  const other=section==="bar"?"food":"bar";
+  const sw=el("button","switch-to",other==="bar"?"Switch to the Bar Menu →":"Switch to the Food Menu →");
+  sw.onclick=()=>{closeSheet();go(other,true);}; list.appendChild(sw);
 }
 function openSheet(){$("#sheet").classList.add("open");$("#sheetBg").classList.add("open");}
 function closeSheet(){$("#sheet").classList.remove("open");$("#sheetBg").classList.remove("open");}
@@ -341,11 +459,84 @@ function spy(){
 }
 
 let t; $("#q").addEventListener("input",e=>{clearTimeout(t);t=setTimeout(()=>{query=e.target.value.trim().toLowerCase();renderMenu();},150);});
-document.querySelectorAll(".filter button").forEach(b=>b.onclick=()=>{
-  filter=b.dataset.f;document.querySelectorAll(".filter button").forEach(x=>x.classList.toggle("on",x===b));renderMenu();
-});
 
-function start(d){DATA=d;renderChrome();renderMenu();}
+// filters change with the menu: veg / non-veg for food, alcohol / no alcohol for the bar
+function renderFilter(){
+  const box=$("#filter"); box.innerHTML="";
+  const opts=section==="bar"
+    ?[["all","All"],["soft","No alcohol"],["alc","Alcohol"]]
+    :[["all","All"],["veg","Veg","veg"],["nonveg","Non-veg","nonveg"]];
+  opts.forEach(([f,label,mk])=>{
+    const b=el("button",f===filter?"on":null); b.type="button"; b.dataset.f=f;
+    if(mk){const m=el("span","mark "+mk);m.style.cssText="width:11px;height:11px;margin:0";b.appendChild(m);}
+    b.appendChild(document.createTextNode(label));
+    b.onclick=()=>{filter=f;box.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderMenu();};
+    box.appendChild(b);
+  });
+  $("#q").placeholder=section==="bar"?"Search drinks":"Search dishes";
+  $("#q").setAttribute("aria-label",$("#q").placeholder);
+}
+
+// a short transition that matches the menu: warm steam for food, rising bubbles for the bar
+function playFx(kind){
+  if(reduceMotion)return;
+  const fx=el("div","fx"); fx.setAttribute("aria-hidden","true");
+  const W=innerWidth;
+  if(kind==="food"){
+    for(let i=0;i<9;i++){const w=el("i","wisp");w.style.left=(i/8*100-8+Math.random()*6)+"%";w.style.animationDelay=(Math.random()*.25)+"s";
+      w.style.width=(70+Math.random()*70)+"px";fx.appendChild(w);}
+  }else{
+    for(let i=0;i<34;i++){const b=el("i","bb");const sz=6+Math.random()*18;b.style.width=b.style.height=sz+"px";
+      b.style.left=(Math.random()*100)+"%";b.style.animationDelay=(Math.random()*.45)+"s";b.style.animationDuration=(0.9+Math.random()*.6)+"s";
+      b.style.setProperty("--dx",((Math.random()-.5)*W*.15).toFixed(0)+"px");fx.appendChild(b);}
+  }
+  document.body.appendChild(fx); setTimeout(()=>fx.remove(),1900);
+}
+
+function setSwitch(){
+  const sw=$("#switch"); sw.classList.toggle("is-bar",section==="bar");
+  sw.querySelectorAll("button").forEach(b=>{const on=b.dataset.sec===section;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);});
+}
+document.querySelectorAll("#switch button").forEach(b=>b.onclick=()=>{ if(b.dataset.sec!==section) go(b.dataset.sec,true); });
+
+// routes: no hash = the Food / Bar chooser, #food or #bar = that menu
+let routed=null;
+function go(sec,replace){
+  const h="#"+sec;
+  try{ if(replace) history.replaceState(null,"",h); else history.pushState(null,"",h); }
+  catch(e){ location.hash=h; return; }   // hashchange will route
+  route(true);
+}
+function route(animate){
+  if(!DATA) return;
+  const h=location.hash.replace("#","");
+  routed=h;
+  if(h!=="food"&&h!=="bar"){ document.body.classList.add("choosing"); document.body.classList.remove("bar-mode"); scrollTo(0,0); return; }
+  const changed=document.body.classList.contains("choosing")||h!==section;
+  document.body.classList.remove("choosing");
+  if(h!==section){filter="all";query="";$("#q").value="";}
+  section=h; document.body.classList.toggle("bar-mode",section==="bar");
+  $("#barnote").textContent=section==="bar"?(DATA.settings.barNote||""):"";
+  setSwitch(); renderFilter(); renderMenu();
+  if(changed){
+    const main=$("#menu"); main.classList.remove("enter"); void main.offsetWidth; main.classList.add("enter");
+    if(animate) playFx(section);
+    const tools=document.querySelector(".tools"); const top=tools.getBoundingClientRect().top+scrollY-8;
+    scrollTo({top:Math.max(0,top-140),behavior:"auto"});
+  }
+}
+addEventListener("popstate",()=>route(true));
+addEventListener("hashchange",()=>{ if(location.hash.replace("#","")!==routed) route(true); });
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();go(a.dataset.go,false);}));
+
+function start(d){
+  DATA=d;
+  DATA.menu.categories.forEach(c=>{c.section=secOf(c);c.items.forEach(it=>{it.prices=it.prices||[];});});
+  renderChrome();
+  // if this restaurant has no bar menu yet, skip the chooser
+  if(!DATA.menu.categories.some(c=>c.section==="bar") && !location.hash){ history.replaceState(null,"","#food"); }
+  route(false);
+}
 fetch("/api/menu",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(start).catch(()=>{
   if(window.CRAVEO_DATA) start(window.CRAVEO_DATA);
   else $("#menu").innerHTML='<div class="empty">Could not load the menu. Please refresh.</div>';
