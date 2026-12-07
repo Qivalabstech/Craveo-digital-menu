@@ -51,7 +51,7 @@ pm2 save && pm2 startup
 
 ## QR codes
 
-After the site is live, open Admin → Restaurant Info and set **Website address** (e.g. `https://menu.craveo.in`). Then go to **Table QR Codes** and press **Print all QR cards** (4 cards per A4 page). Each card can also be downloaded as a PNG or SVG for a printer.
+After the site is live, open Admin → Restaurant Info and set **Website address** (e.g. `https://menu.craveo.in`). Then go to **Table QR Codes** and press **Print all QR cards** (one 4×6 inch card per page). Each card can also be downloaded as a PNG or SVG for a printer.
 
 QR codes point to `<website>/t/<table number>`. Do this step before printing. If the domain changes later, the printed codes need to be reprinted.
 

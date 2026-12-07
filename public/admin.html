@@ -93,15 +93,23 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
 .toast.bad{background:var(--bad)} .toast.good{background:var(--ok)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 /* QR */
-.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.qr-card{background:var(--wine-800);color:#F7EDE2;border-radius:16px;padding:18px 16px 16px;text-align:center;border:2px solid var(--gold);break-inside:avoid;page-break-inside:avoid}
-.qr-card img.logo{width:150px;display:block;margin:0 auto 4px}
-.qr-card .tl{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-soft)}
-.qr-card .qrbox{background:#fff;border-radius:12px;padding:8px;margin:12px auto 10px;width:170px;height:170px}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+/* 4 x 6 inch card (portrait). On screen it keeps the same 2:3 shape. */
+.qr-card{position:relative;aspect-ratio:2/3;background:radial-gradient(120% 80% at 50% 0,#5a1428,var(--wine-800) 60%);color:#F7EDE2;border-radius:14px;
+  text-align:center;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6% 8% 10%;overflow:hidden;
+  container-type:inline-size;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qr-card::before{content:"";position:absolute;inset:4.5%;border:1.5px solid var(--gold);border-radius:10px;pointer-events:none}
+.qr-card::after{content:"";position:absolute;inset:6%;border:.5px solid rgba(217,183,126,.45);border-radius:7px;pointer-events:none}
+.qr-card img.logo{width:64%;display:block;margin:0 auto 2%}
+.qr-card .tl{font-size:3.4cqw;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-soft)}
+.qr-card .qrbox{background:#fff;border-radius:6%;padding:3.5%;margin:6% auto 5%;width:60%;aspect-ratio:1}
 .qr-card .qrbox img{width:100%;height:100%;display:block}
-.qr-card .tno{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:700;color:var(--gold);line-height:1}
-.qr-card .scan{font-size:12px;color:var(--gold-soft);margin-top:6px;letter-spacing:.06em}
-.qr-card .dl{margin-top:10px;display:flex;gap:6px;justify-content:center}
+.qr-card .tno{font-family:"Cormorant Garamond",serif;font-size:13cqw;font-weight:700;color:var(--gold);line-height:1}
+.qr-card .scan{font-size:4.2cqw;color:var(--gold-soft);margin-top:2.5%;letter-spacing:.06em}
+.qr-card .credit{position:absolute;left:0;right:0;bottom:8.5%;font-size:3.2cqw;letter-spacing:.14em;text-transform:uppercase;color:rgba(232,210,166,.8)}
+.qr-card .credit b{color:var(--gold);font-weight:700}
+.qr-card .credit::before{content:"";display:block;width:22%;height:1px;margin:0 auto 2.2%;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.qr-card .dl{position:absolute;top:1%;right:6%;display:flex;gap:8px}
 .qr-card .dl a{font-size:12px;color:var(--gold-soft);font-weight:700}
 .warn{background:#FFF4E0;border:1px solid #F2D49B;color:#7A5200;padding:12px 14px;border-radius:10px;font-size:14px;margin-bottom:14px}
 @media (max-width:760px){
@@ -116,9 +124,13 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
   main{padding:0;max-width:none}
   .panel{display:none!important}
   #p-qr{display:block!important}
-  .qr-grid{grid-template-columns:repeat(2,1fr);gap:10mm}
-  .qr-card{-webkit-print-color-adjust:exact;print-color-adjust:exact;height:125mm;display:flex;flex-direction:column;justify-content:center}
-  .qr-card .qrbox{width:62mm;height:62mm}
+  @page{size:4in 6in;margin:0}
+  html,body{margin:0;padding:0}
+  .qr-grid{display:block}
+  .qr-card{width:4in;height:6in;aspect-ratio:auto;border-radius:0;break-after:page;page-break-after:always;margin:0}
+  .qr-card:last-child{break-after:auto;page-break-after:auto}
+  .qr-card::before{inset:.2in;border-radius:8px}
+  .qr-card::after{inset:.27in;border-radius:5px}
   .qr-card .dl{display:none}
 }
 </style>
@@ -193,7 +205,7 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
     <section class="panel" id="p-qr">
       <div class="no-print">
         <h2>Table QR Codes</h2>
-        <p class="sub">Each code opens the menu with its table number. Print them (4 per A4 page) or download each one.</p>
+        <p class="sub">Each code opens the menu with its table number. Each card prints at 4 × 6 inches, one per page. Press “Print all QR cards”, choose 4×6 in (10×15 cm) paper or “Save as PDF”, and set margins to none.</p>
         <div class="warn" id="qrWarn" hidden></div>
         <div class="toolbar"><button class="btn" onclick="window.print()">Print all QR cards</button><span class="hint" id="qrBase"></span></div>
       </div>
@@ -407,6 +419,7 @@ function renderQR(){
       el("div",{className:"qrbox"},[el("img",{src:`/api/qr/${n}.png?size=700&v=${v}`,alt:"QR code for table "+n})]),
       el("div",{className:"tno",textContent:"Table "+String(n).padStart(2,"0")}),
       el("div",{className:"scan",textContent:"Scan to view our menu"}),
+      el("div",{className:"credit"},[document.createTextNode("Designed by "),el("b",{textContent:"Qivalabs LLP"})]),
       el("div",{className:"dl"},[el("a",{href:`/api/qr/${n}.png?size=1200`,download:`craveo-table-${n}.png`,textContent:"PNG"}),el("a",{href:`/api/qr/${n}.svg`,download:`craveo-table-${n}.svg`,textContent:"SVG"}),el("a",{href:`/t/${n}`,target:"_blank",textContent:"Open"})]));
     g.append(card);
   }
