@@ -3006,13 +3006,13 @@ module.exports = {
   "instagram": "https://www.instagram.com/craveoudaipur",
   "googleReview": "https://share.google/5m3jG0Is4nWEPDeBd",
   "whatsapp": "919875190002",
-  "phone": "+919875190002",
+  "phone": "+919660008083",
   "tables": 10,
   "siteUrl": "",
   "footerNote": "Prices are in INR. Government taxes as applicable.",
   "barNote": "Alcohol is served only to guests of legal drinking age (21+ in Rajasthan). Please drink responsibly.",
   "aboutText": "",
   "address": "Grandrossé Rooftop, Imli Ghat, Old City, Udaipur",
-  "hours": "Open daily · 11 AM – 11 PM"
+  "hours": "11 AM – 11 PM"
  }
 };

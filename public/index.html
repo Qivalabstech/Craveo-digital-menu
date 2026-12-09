@@ -312,9 +312,8 @@ function linkAttrs(a,href,ext){
 }
 function renderChrome(){
   const s=DATA.settings, L=links(s);
-  document.title=(s.restaurantName||"Craveo")+" · Menu"+(table?` · Table ${table}`:"");
+  document.title=(s.restaurantName||"Craveo")+" · Menu";
   if(s.tagline) $("#tagline").textContent=s.tagline;
-  if(table){$("#tableLabel").textContent="Table "+String(table).padStart(2,"0");$("#tablePill").hidden=false;}
   $("#footnote").textContent=s.footerNote||"";
   // counts on the chooser cards
   ["food","bar"].forEach(k=>{

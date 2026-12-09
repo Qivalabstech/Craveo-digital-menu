@@ -108,10 +108,10 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
 .qr-card::after{content:"";position:absolute;inset:6%;border:.5px solid rgba(217,183,126,.45);border-radius:7px;pointer-events:none}
 .qr-card img.logo{width:64%;display:block;margin:0 auto 2%}
 .qr-card .tl{font-size:3.4cqw;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-soft)}
-.qr-card .qrbox{background:#fff;border-radius:6%;padding:3.5%;margin:6% auto 5%;width:60%;aspect-ratio:1}
+.qr-card .qrbox{background:#fff;border-radius:6%;padding:3.5%;margin:7% auto 6%;width:64%;aspect-ratio:1}
 .qr-card .qrbox img{width:100%;height:100%;display:block}
 .qr-card .tno{font-family:"Cormorant Garamond",serif;font-size:13cqw;font-weight:700;color:var(--gold);line-height:1}
-.qr-card .scan{font-size:4.2cqw;color:var(--gold-soft);margin-top:2.5%;letter-spacing:.06em}
+.qr-card .scan{font-family:"Cormorant Garamond",serif;font-size:10.5cqw;font-weight:700;color:var(--gold);line-height:1.05;margin:0 auto;max-width:78%;text-wrap:balance;letter-spacing:.01em}
 .qr-card .credit{position:absolute;left:0;right:0;bottom:8.5%;font-size:3.2cqw;letter-spacing:.14em;text-transform:uppercase;color:rgba(232,210,166,.8)}
 .qr-card .credit b{color:var(--gold);font-weight:700}
 .qr-card .credit::before{content:"";display:block;width:22%;height:1px;margin:0 auto 2.2%;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
@@ -218,7 +218,7 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
           <div><label class="f">Google review link</label><input type="url" name="googleReview" placeholder="https://…"></div>
           <div><label class="f">WhatsApp number</label><input type="tel" name="whatsapp" placeholder="919875190002">
             <div class="hint">With country code, digits only (India: 91 + number).</div></div>
-          <div><label class="f">Call number</label><input type="tel" name="phone" placeholder="+919875190002"></div>
+          <div><label class="f">Call number</label><input type="tel" name="phone" placeholder="+919660008083"></div>
           <div><label class="f">Number of tables</label><input type="number" name="tables" min="1" max="200"></div>
           <div><label class="f">Website address (for QR codes)</label><input type="url" name="siteUrl" placeholder="https://menu.craveo.in">
             <div class="hint">Leave empty to use the address you're on right now.</div></div>
@@ -228,7 +228,6 @@ h2{font-family:"Cormorant Garamond",serif;color:var(--wine-700);font-size:28px;m
         <div class="hint">About 60–80 words fits the 4×6 card best. Leave empty to use the default text.</div>
         <div class="grid2">
           <div><label class="f">Address (back of the standee)</label><input type="text" name="address" placeholder="Grandrossé Rooftop, Imli Ghat, Udaipur"></div>
-          <div><label class="f">Opening hours (back of the standee)</label><input type="text" name="hours" placeholder="Open daily · 11 AM – 11 PM"></div>
         </div>
         <label class="f">Note at the bottom of the beverages menu</label><input type="text" name="barNote">
         <div style="margin-top:18px"><button class="btn" type="submit">Save info</button></div>
@@ -492,7 +491,6 @@ function prettyPhone(p){const d=(p||"").replace(/\D/g,"");return d.length===12&&
 function backCard(){
   const card=el("div",{className:"qr-card back"});
   const facts=el("ul",{className:"facts"});
-  facts.append(factRow("clock",settings.hours||"Open daily · 11 AM – 11 PM"));
   facts.append(factRow("pin",settings.address||"Grandrossé Rooftop, Imli Ghat, Udaipur"));
   const handle=(settings.instagram||"").match(/instagram\.com\/([^/?#]+)/i);
   if(settings.phone) facts.append(factRow("phone",prettyPhone(settings.phone)));
@@ -519,7 +517,6 @@ function frontCard(n,v){
     card.append(el("img",{className:"logo",src:"/assets/logo.png",alt:"Craveo"}),
       el("div",{className:"tl",textContent:settings.tagline||""}),
       el("div",{className:"qrbox"},[el("img",{src:`/api/qr/${n}.png?size=700&v=${v}`,alt:"QR code for table "+n})]),
-      el("div",{className:"tno",textContent:"Table "+String(n).padStart(2,"0")}),
       el("div",{className:"scan",textContent:"Scan to view our menu"}),
       el("div",{className:"credit"},[document.createTextNode("Designed by "),el("b",{textContent:"Qivalabs LLP"})]),
       el("div",{className:"dl"},[el("a",{href:`/api/qr/${n}.png?size=1200`,download:`craveo-table-${n}.png`,textContent:"PNG"}),el("a",{href:`/api/qr/${n}.svg`,download:`craveo-table-${n}.svg`,textContent:"SVG"}),el("a",{href:`/t/${n}`,target:"_blank",textContent:"Open"})]));
